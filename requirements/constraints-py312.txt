@@ -4,7 +4,7 @@ transformers==5.5.4
 accelerate==1.10.1
 safetensors==0.6.2
 huggingface-hub==1.33.0
-datasets==4.0.0
+datasets==5.0.1
 peft==0.15.2
 tokenizers==0.22.1
 sentencepiece==0.2.1
