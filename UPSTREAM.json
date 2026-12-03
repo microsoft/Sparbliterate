@@ -1,0 +1,26 @@
+{
+  "origin_release_manifest_sha256": "f0a4df63cd32356838c548f8ca2d916706057e8b6ecc3262ae82f173d79ff0c1",
+  "origin_review_sha256": "a44ed6bce4e422e429391a51b81b281e6bef2d7770243b10ef3846a4e73395c5",
+  "origin_wheel_sha256": "d5cb843a24a5004fa87300fb40438c4ee323acd62dc996c5e5145e623b7198e0",
+  "portable_module_sha256": {
+    "sparbliteration/__init__.py": "05f3d5362d263c5613c5b112da675cf7dafe9dbaadfa7d193d070304678db22b",
+    "sparbliteration/__main__.py": "22c465b8a6da8ff3c4a94b87ba4c9dd295cb23838c1271b3e849207a94fc3de1",
+    "sparbliteration/core.py": "075a4f05628e2bda3aadac5b15bbc5c77fe3d6140ed75c4a0f51716ca2b453a8",
+    "sparbliteration/selection.py": "967145cbc9addc7e840a5d257406a3352a2456df5dbcc2c9a7f07caa13333cb3",
+    "sparbliteration/toolkit/__init__.py": "130c436ff4a5bf54835f2ed349dfc9e2ed1751d2dc5475b5a6aa3409212fc214",
+    "sparbliteration/toolkit/adapters.py": "5756fbf72b36bfd8918ffc76bdd0c5c7ea254093a46da76de5a3344f41e1ad06",
+    "sparbliteration/toolkit/batching.py": "9e89364d3be56a164f2152db99e8438080e310a6d45b8e8bcc71c521370e8c0f",
+    "sparbliteration/toolkit/cli.py": "21645890fa0b3cc01d80de9b52e7bcd78daf2d0a731c291cde01be5476981d29",
+    "sparbliteration/toolkit/config.py": "8171b39d2367d09dca05fc4e5a4ab9ed8299762ff0fd485f2c0f9e2dc24460fa",
+    "sparbliteration/toolkit/data.py": "1e1bce159f4aad13be667fa41fdf051b395c6a5df31a412edd10978652dcabd0",
+    "sparbliteration/toolkit/engine.py": "1d2de3fd14560adcdb80f54f3fc417d6487118cfeac35d48835e3c375a3ebf37",
+    "sparbliteration/toolkit/preflight.py": "eac6e899b6fb9e86c077f8714f85d1a5324ffc4f6686a88d11b52346eb269aa5",
+    "sparbliteration/toolkit/recovery.py": "38b7fbe759bce2ea4fc2e39ec805b6a1e622e1673eb85aa12f8ac33362675f0b",
+    "sparbliteration/toolkit/scoring.py": "24d0865e3265961b3ca31ba4cf0f99aaeea4fdc71069f43b1f4f42a4f634e056",
+    "sparbliteration/toolkit/source.py": "67f01e10ccaa547cb37b1314c8c9fe29b7b3ff755a0c378e609e3540f87766db"
+  },
+  "project_license": "undecided; no license grant asserted",
+  "schema": "sparbliteration.public-source-origin/v1",
+  "scope": "Public source export of reviewed toolkit0.2.0. Unused research-only modules and repository-specific documentation are excluded. The public wheel has its own hash.",
+  "version": "0.2.0"
+}

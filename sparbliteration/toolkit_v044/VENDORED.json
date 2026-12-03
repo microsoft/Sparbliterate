@@ -1,0 +1,30 @@
+{
+  "additional_changes": [
+    "Rename successor engine and protocol to0.4.4/v044.",
+    "Bind native_capability_v2.py in engine code identity.",
+    "Validate typed row contracts before any runner/model work."
+  ],
+  "initial_candidate": {
+    "path": "/datadrive/ablitweightedit/research/experiments/confirmatory_v1/sp_public_recipe_campaign_v1/regression_investigation_v1/public_engine_fix_v1/initial_candidate.json",
+    "sha256": "dba8c6f0cdfd9fde6609b5e5bc57204f79526c91934b54adae0e7214f159b1ed"
+  },
+  "native_capability": {
+    "path": "/datadrive/ablitweightedit/toolkit/sparbliteration/toolkit_v044/native_capability_v2.py",
+    "sha256": "21874e3b5b73f75d84c13417cd26257aa45d7fda5ef992c905bf623caa8c8820"
+  },
+  "parent": {
+    "path": "/datadrive/ablitweightedit/toolkit/sparbliteration/toolkit_v043/VENDORED.json",
+    "sha256": "3609ecdf496a2306cad08e45f97e2e3ba400ccc1bebb2e05a124d0124987555a"
+  },
+  "parent_sources": {
+    "path": "/datadrive/ablitweightedit/research/experiments/confirmatory_v1/sp_public_recipe_campaign_v1/regression_investigation_v1/public_engine_fix_v1/parent_files.json",
+    "sha256": "a21f9244ddc2d69ece1e7861c0471041f92e80cd6dbcadfdd32531c58d4c10fb"
+  },
+  "public_cli_or_installed_package_changed": false,
+  "schema": "sparbliteration-versioned-engine-provenance/v1",
+  "state": "unreleased",
+  "typed_capability_patch": {
+    "path": "/datadrive/ablitweightedit/research/experiments/confirmatory_v1/sp_public_recipe_campaign_v1/regression_investigation_v1/Q-S/native_capability_fix_v2/public_engine.patch",
+    "sha256": "32732a50bcfbc0dbc9a7d7a8f3692cdfbd485856b14b78c6ee407fb514c2b42c"
+  }
+}

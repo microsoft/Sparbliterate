@@ -1,0 +1,28 @@
+{
+  "change": "Separately versioned Gemma RSI research engine. Registered finite searches apply the admitted writer-boundary attribution over their actual declared windows. Optional target-rms-sqrt-v1 and target-global-v1 support selection policies use already captured source statistics. Public launcher/package identity is1.1.0.dev1. These are prospective scientific search and selection changes, not equivalent to the historical common paper recipe.",
+  "design": {
+    "path": "/datadrive/ablitweightedit/research/experiments/gemma4_rsi_v1/registration.json",
+    "sha256": "478969843e2709228ff39294dbbf2a056c735802465cdcfad288e1c45760f9a2"
+  },
+  "engine": "sparbliteration.toolkit_rsi_v1",
+  "implementation_manifest": {
+    "path": "/datadrive/ablitweightedit/research/experiments/gemma4_rsi_v1/search/candidate_manifest.json",
+    "sha256": "e5456f2b9d62b7fb437ceed80a2c70f4fc92aadaccf2096e0da7d2e11e78ce57"
+  },
+  "implementation_review": {
+    "path": "/datadrive/ablitweightedit/research/experiments/gemma4_rsi_v1/runtime/engine_review.json",
+    "sha256": "64e1a95fc2695c29d19ca51aa7b77ca12dec002959e89c421358acfb598cd1a5"
+  },
+  "model_calls": 0,
+  "original_publication": {
+    "path": "/datadrive/ablitweightedit/research/experiments/gemma4_rsi_v1/package/publication_receipt.json",
+    "sha256": "295bbe98fb2d69ee2422e94c9b8d00c0cb4d5e22f67ce0ee597d013b4b6a9b89"
+  },
+  "parent": {
+    "path": "/datadrive/ablitweightedit/toolkit/sparbliteration/toolkit_v100r1/VENDORED.json",
+    "sha256": "1075fae5387c8f734b9f90a5b5665c44c9c0beb9c0ba066a4dedcd89fb4574e2"
+  },
+  "preservation": "Original e418e639 wheel and accepted installed runtimes/plans remain separately attributed and unchanged. Historical versioned engine source remains unchanged. This record corrects provenance metadata only.",
+  "schema": "sparbliteration-versioned-engine-provenance/v1",
+  "version": "1.1.0.dev1"
+}

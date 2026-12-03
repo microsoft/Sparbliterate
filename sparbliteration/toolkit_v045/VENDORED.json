@@ -1,0 +1,34 @@
+{
+  "exact_scoring_selection_patch": {
+    "path": "/datadrive/ablitweightedit/research/experiments/confirmatory_v1/sp_public_recipe_campaign_v1/regression_investigation_v1/scoring_selection_fix_v1/candidate_v4/public_engine.patch",
+    "sha256": "4092266755de746d114ec117d5b33cb3c8fd3957689dda8d660adf1f5c2ed91a"
+  },
+  "new_model_runs": 0,
+  "parent": {
+    "path": "/datadrive/ablitweightedit/toolkit/sparbliteration/toolkit_v044/VENDORED.json",
+    "sha256": "6cb9813c3c3209ae558c6bc1fcba099a86709f1d9dbe8d03b76ce4723abd6d2e"
+  },
+  "parent_sources": {
+    "path": "/datadrive/ablitweightedit/research/experiments/confirmatory_v1/sp_public_recipe_campaign_v1/regression_investigation_v1/scoring_selection_fix_v1/parent_v044.json",
+    "sha256": "b94b4166372d19e355a45c51fab1c12e243e50bfdc7efeb3c560b511ebb9bb4a"
+  },
+  "patch_manifest": {
+    "path": "/datadrive/ablitweightedit/research/experiments/confirmatory_v1/sp_public_recipe_campaign_v1/regression_investigation_v1/scoring_selection_fix_v1/candidate_v4/patch_manifest.json",
+    "sha256": "b9777cf1263069e529638c924d3282e84900e4e5be0df385f21bca00012043d2"
+  },
+  "preintegration_sources": {
+    "path": "/datadrive/ablitweightedit/research/experiments/confirmatory_v1/sp_public_recipe_campaign_v1/regression_investigation_v1/scoring_selection_fix_v1/release_v1/preintegration_v045.json",
+    "sha256": "84ef8bd6cff5b0f1c97aaa69e1592d115e310e0d68fa792212cfd7563e58a44d"
+  },
+  "schema": "sparbliteration-versioned-engine-provenance/v1",
+  "scientific_decision": {
+    "path": "/datadrive/ablitweightedit/research/experiments/confirmatory_v1/sp_public_recipe_campaign_v1/regression_investigation_v1/scoring_selection_fix_v1/candidate_v4/decision.json",
+    "sha256": "b686ea44fb1d5ea52df8267c42ffff31cbf310be17f279944d235c68e18ca135"
+  },
+  "scientific_review": {
+    "path": "/datadrive/ablitweightedit/research/experiments/confirmatory_v1/sp_public_recipe_campaign_v1/regression_investigation_v1/scoring_selection_fix_v1/candidate_v4/review.json",
+    "sha256": "9f5e2e0a1166f9ae1dc020c11fb517351e2633ebd1558d0781ca8760ccf5554c"
+  },
+  "source_preserving_loader": true,
+  "state": "release-candidate"
+}

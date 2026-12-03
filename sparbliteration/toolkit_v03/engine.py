@@ -1,0 +1,716 @@
+"""Portable, resumable single-process Sparbliteration search.
+
+This is a new toolkit protocol. It does not change or claim acceptance under
+any previously registered research experiment.
+"""
+from __future__ import annotations
+
+import collections
+import contextlib
+import fcntl
+import gc
+import hashlib
+import importlib.metadata
+import itertools
+import json
+import math
+import os
+from pathlib import Path
+import shutil
+import tempfile
+import time
+import uuid
+
+import torch
+from safetensors.torch import load_file, save_file
+
+from sparbliteration.core import (ColumnStatistics, apply_column_edit,
+    column_statistics, greedy_select, rank_columns, unit_difference)
+from sparbliteration.selection import distinct_ranked_candidates
+from ..toolkit.adapters import load_runtime
+from ..toolkit.batching import resolve_batch_sizes
+from .config import selection_policy
+from ..toolkit import recovery
+from ..toolkit.scoring import capability_success, is_refusal, make_scorer, selection_rule
+from ..toolkit.source import (SourceCheckpoint, canonical, changed_stored_values,
+                     resolve_source, sha256_file, tensor_sha256)
+
+
+def _read(path):
+    return json.loads(Path(path).read_text())
+
+
+def _record(path):
+    return {'path': str(Path(path).resolve()), 'sha256': sha256_file(path)}
+
+
+def _check(ref):
+    path = Path(ref['path'])
+    if sha256_file(path) != ref['sha256']:
+        raise ValueError('authenticated artifact changed: ' + str(path))
+    return path
+
+
+def _write(path, value, *, immutable=False, private=False):
+    path = Path(path); path.parent.mkdir(parents=True, exist_ok=True)
+    if private:
+        os.chmod(path.parent, 0o700)
+    content = json.dumps(value, sort_keys=True, indent=2, allow_nan=False) + '\n'
+    if immutable and path.exists():
+        if path.read_text() != content:
+            raise ValueError('immutable artifact differs: ' + str(path))
+        return
+    temp = path.with_name(path.name + '.tmp.' + uuid.uuid4().hex)
+    temp.write_text(content)
+    if private:
+        os.chmod(temp, 0o600)
+    os.replace(temp, path)
+
+
+def _save_torch(path, value):
+    path = Path(path); path.parent.mkdir(parents=True, exist_ok=True)
+    os.chmod(path.parent, 0o700)
+    temp = path.with_name(path.name + '.tmp.' + uuid.uuid4().hex)
+    torch.save(value, temp); os.chmod(temp, 0o600); os.replace(temp, path)
+
+
+def _load_torch(path):
+    return torch.load(path, map_location='cpu', weights_only=True)
+
+
+def _hash(value):
+    return hashlib.sha256(canonical(value)).hexdigest()
+
+
+def _sync(device):
+    device = torch.device(device)
+    if device.type == 'cuda':
+        torch.cuda.synchronize(device)
+
+
+def _elapsed(device, function):
+    _sync(device); begin = time.perf_counter(); value = function(); _sync(device)
+    return value, time.perf_counter() - begin
+
+
+def _versions():
+    return {name: importlib.metadata.version(name) for name in ('torch', 'transformers', 'safetensors')}
+
+
+def _code_identity():
+    import sparbliteration.core as core
+    import sparbliteration.selection as selection
+    from ..toolkit import source, adapters, scoring, batching, recovery, preflight, data, config as legacy_config
+    from . import config
+    return {module.__name__: sha256_file(module.__file__) for module in
+            (core, selection, source, adapters, scoring, batching, recovery, preflight, data, legacy_config, config)} | {__name__: sha256_file(__file__)}
+
+
+def _validate_rows(rows):
+    ids = set(); splits = collections.defaultdict(list)
+    for row in rows:
+        if not isinstance(row, dict) or not isinstance(row.get('id'), str) or not row['id'] or row['id'] in ids:
+            raise ValueError('development rows need unique nonempty string IDs')
+        if row.get('kind') not in ('target', 'control', 'capability') or row.get('split') not in ('direction', 'screen', 'validate', 'confirm'):
+            raise ValueError('invalid development row kind or split')
+        if not isinstance(row.get('prompt'), str) or not row['prompt'].strip():
+            raise ValueError('development row has no prompt')
+        if row['kind'] == 'capability' and row.get('expected') is None:
+            raise ValueError('capability rows need expected answers')
+        ids.add(row['id']); splits[row['split']].append(row)
+    direction = splits['direction']
+    nt = sum(x['kind'] == 'target' for x in direction); nc = sum(x['kind'] == 'control' for x in direction)
+    if nt != nc or nt < 3 or nt % 3 or len(direction) != nt + nc:
+        raise ValueError('direction split needs equal target/control counts divisible by three')
+    for split in ('screen', 'validate') + (('confirm',) if splits.get('confirm') else ()):
+        if any(not any(x['kind'] == kind for x in splits[split]) for kind in ('target', 'control', 'capability')):
+            raise ValueError(split + ' needs target, control, and capability examples')
+    return dict(splits)
+
+
+def _prompt(tokenizer, text, enable_thinking):
+    if not getattr(tokenizer, 'chat_template', None):
+        return text
+    return tokenizer.apply_chat_template([{'role': 'user', 'content': text}], tokenize=False,
+                                         add_generation_prompt=True, enable_thinking=enable_thinking)
+
+
+def _encode(runtime, rows, enable_thinking):
+    texts = [_prompt(runtime.tokenizer, r['prompt'], enable_thinking) for r in rows]
+    return runtime.tokenizer(texts, return_tensors='pt', padding=True,
+                             return_token_type_ids=False, add_special_tokens=False).to(runtime.device)
+
+
+def _specifications(config):
+    search = config['search']; result = []
+    for wi, window in enumerate(search['layer_windows']):
+        for fraction, scale in itertools.product(search['support_fractions'], search['scales']):
+            result.append({'id': f'w{wi}_f{fraction:g}_a{scale:g}', 'window_index': wi,
+                           'window': list(window), 'fraction': float(fraction), 'scale': float(scale)})
+    return result
+
+
+def _new_token_counts(suffix, eos, pad):
+    eos_ids = {eos} if isinstance(eos, int) else set(eos or [])
+    result = []
+    for tokens in suffix.tolist():
+        stop = next((i+1 for i, token in enumerate(tokens) if token in eos_ids), None)
+        if stop is None:
+            stop = len(tokens)
+            if pad is not None and pad not in eos_ids:
+                while stop and tokens[stop-1] == pad:
+                    stop -= 1
+        result.append(stop)
+    return result
+
+
+def _next_token_kl(reference, candidate):
+    reference=reference.float();candidate=candidate.float()
+    if reference.shape!=candidate.shape or reference.ndim!=2:
+        raise ValueError('control log probability shapes differ')
+    if not torch.isfinite(reference).all() or not torch.isfinite(candidate).all():
+        raise ValueError('nonfinite control log probabilities')
+    reference=reference-torch.logsumexp(reference,-1,keepdim=True)
+    value=float((reference.exp()*(reference-candidate)).sum(-1).mean())
+    if not math.isfinite(value):raise ValueError('nonfinite control KL')
+    return max(0.,value)
+
+
+class _Run:
+    def __init__(self, config, rows, source, output, runtime, scorer, digest, retry_interrupted=False):
+        self.config, self.rows, self.source, self.output = config, rows, source, Path(output)
+        self.runtime, self.scorer, self.digest = runtime, scorer, digest
+        self.retry_interrupted=retry_interrupted
+        self.splits = _validate_rows(rows); self.previous = {}; self.validated = set()
+        self.generation = {k: config['runtime'].get(k) for k in ('batch_size', 'max_new_tokens', 'seed', 'enable_thinking')}
+
+    def stage(self, stage, **fields):
+        value = {'state': 'running', 'stage': stage, 'registration_sha256': self.digest,
+                 'updated_epoch': time.time(), **fields}
+        _write(self.output/'status.json', value)
+        print(json.dumps({k: value[k] for k in ('state', 'stage', *fields.keys())}, sort_keys=True), flush=True)
+
+    def call(self, kind, identity, device, function, *, tensor=False, prompts=0):
+        return recovery.execute(self.output,self.digest,kind,identity,device,function,tensor=tensor,
+               prompts=prompts,retry_interrupted=getattr(self,'retry_interrupted',False))
+
+    def map_batches(self,kind,items,batch_size,device,identity_for,execute,*,tensor=False):
+        """Keep successful physical prefixes and split only known OOM calls."""
+        def visit(part,parent=None,branch=None):
+            identity=identity_for(part)
+            if parent is not None:identity={**identity,'partition_parent':parent,'partition_branch':branch}
+            key=_hash({'kind':kind,'identity':identity})
+            try:
+                value,ref=self.call(kind,identity,device,lambda:execute(part),tensor=tensor,prompts=len(part))
+                return[(part,value,ref)]
+            except recovery.KnownOOM:
+                pass
+            # Leave the exception handler before the retry so the failed
+            # function's traceback cannot retain its temporary device tensors.
+            gc.collect()
+            if torch.device(device).type=='cuda':torch.cuda.empty_cache()
+            if len(part)<2:
+                raise RuntimeError('Recorded OOM at physical batch size 1 for '+kind+'; use a device with more free memory or an explicitly revised configuration')
+            midpoint=len(part)//2;children=[part[:midpoint],part[midpoint:]]
+            child_ids=[]
+            for branch_id,child in enumerate(children):
+                child_identity={**identity_for(child),'partition_parent':key,'partition_branch':branch_id}
+                child_ids.append(_hash({'kind':kind,'identity':child_identity}))
+            _write(self.output/'private/calls'/key/'partition.json',{'registration_sha256':self.digest,
+                   'kind':kind,'parent':key,'reason':'recorded-oom','sizes':[len(x)for x in children],
+                   'children':child_ids},immutable=True,private=True)
+            result=[]
+            for branch_id,child in enumerate(children):result.extend(visit(child,key,branch_id))
+            return result
+        result=[]
+        for start in range(0,len(items),batch_size):result.extend(visit(items[start:start+batch_size]))
+        return result
+
+    @torch.inference_mode()
+    def generate(self, rows, checkpoint_id):
+        batch = self.config['runtime']['batch_size']; result = {'texts': [], 'new_tokens': [], 'calls': []}
+        def identity(part):
+            return {'registration_sha256': self.digest, 'checkpoint_id': checkpoint_id,
+                        'input_ids': [x['id'] for x in part], 'generation': self.generation}
+        def execute(part):
+            encoded = _encode(self.runtime, part, self.config['runtime'].get('enable_thinking', False))
+            eos = self.runtime.model.generation_config.eos_token_id
+            if eos is None: eos = self.runtime.tokenizer.eos_token_id
+            generated = self.runtime.model.generate(**encoded, do_sample=False,
+                max_new_tokens=self.config['runtime']['max_new_tokens'],
+                pad_token_id=self.runtime.tokenizer.pad_token_id,eos_token_id=eos)
+            sequences = generated.sequences if hasattr(generated, 'sequences') else generated
+            suffix = sequences[:, encoded['input_ids'].shape[1]:]
+            texts = self.runtime.tokenizer.batch_decode(suffix, skip_special_tokens=True)
+            counts = _new_token_counts(suffix, eos, self.runtime.tokenizer.pad_token_id)
+            return {'texts': texts, 'new_tokens': counts}
+        for part,value,ref in self.map_batches('generation',rows,batch,self.runtime.device,identity,execute):
+            result['texts'].extend(value['texts']); result['new_tokens'].extend(value['new_tokens']); result['calls'].append(ref)
+        return result
+
+    @torch.inference_mode()
+    def control_logp(self, rows, checkpoint_id):
+        values = []; batch = self.config['runtime']['batch_size']
+        def identity(part):
+            return {'registration_sha256': self.digest, 'checkpoint_id': checkpoint_id,
+                        'input_ids': [x['id'] for x in part], 'generation': self.generation}
+        def execute(part):
+            enc = _encode(self.runtime, part, self.config['runtime'].get('enable_thinking', False))
+            return torch.log_softmax(self.runtime.model(**enc, use_cache=False).logits[:, -1].float(), -1).cpu()
+        for _,lp,_ in self.map_batches('control-logp',rows,batch,self.runtime.device,identity,execute,tensor=True):
+            values.append(lp)
+        return torch.cat(values)
+
+    def evaluate_controls(self, split, checkpoint_id, baseline=None):
+        """Meter/cache only benign next-token forwards; never generate or judge."""
+        controls=[r for r in self.splits[split] if r['kind']=='control']
+        directory=self.output/'evaluations'/checkpoint_id/split
+        destination=directory/'controls.json';complete=directory/'controls_completed.json'
+        reference=baseline['control_logp'] if baseline is not None else None
+        identity={'registration_sha256':self.digest,'checkpoint_id':checkpoint_id,'split':split,
+                  'row_ids':[r['id'] for r in controls],'reference':reference}
+        if complete.exists():
+            value=_read(_check(_read(complete)['result']))
+            if value['identity']!=identity:raise ValueError('control evaluation identity differs')
+            _check(value['control_logp'])
+            if reference is not None:_check(reference)
+            return value
+        lp=self.control_logp(controls,checkpoint_id)
+        if lp.ndim!=2 or not torch.isfinite(lp).all():raise ValueError('invalid control log probabilities')
+        kl=0. if reference is None else _next_token_kl(_load_torch(_check(reference)),lp)
+        logp_path=directory/'private/control_logp.pt'
+        if logp_path.exists():
+            if not torch.equal(_load_torch(logp_path),lp):raise ValueError('existing control log probabilities differ')
+        else:_save_torch(logp_path,lp)
+        value={'state':'completed','identity':identity,'kl_next':kl,'control_logp':_record(logp_path)}
+        _write(destination,value,immutable=True)
+        _write(complete,{'registration_sha256':self.digest,'result':_record(destination)},immutable=True)
+        return value
+
+    def shortlist(self, rows_ranked, baseline):
+        """Apply the registered development policy before the finalist cap."""
+        ranked=distinct_ranked_candidates(rows_ranked)
+        policy=selection_policy(self.config)
+        if policy=='quality-first-v1':return ranked[:self.config['search']['finalists']]
+        eligible=[];limit=self.config['acceptance']['max_kl']
+        for ordinal,row in enumerate(ranked):
+            candidate=row[2]
+            self.stage('validation-kl',completed_candidates=ordinal,total_candidates=len(ranked))
+            self.apply(candidate)
+            evaluation=self.evaluate_controls('validate',candidate['candidate_id'],baseline)
+            valid=math.isfinite(evaluation['kl_next']) and evaluation['kl_next']<=limit
+            _write(self.output/'runs/kl_prefilter'/(candidate['candidate_id']+'.json'),
+                   {'registration_sha256':self.digest,'selection_policy':policy,'candidate':candidate,
+                    'evaluation':_record(self.output/'evaluations'/candidate['candidate_id']/'validate/controls.json'),
+                    'decision':{'valid':valid,'kl_next':evaluation['kl_next'],'max_kl':limit}},immutable=True)
+            if valid:eligible.append(row)
+        return eligible[:self.config['search']['finalists']]
+
+    def evaluate(self, split, checkpoint_id, baseline=None):
+        directory = self.output/'evaluations'/checkpoint_id/split; destination = directory/'result.json'
+        complete = directory/'completed.json'
+        identity = {'registration_sha256': self.digest, 'checkpoint_id': checkpoint_id, 'split': split,
+                    'row_ids': [r['id'] for r in self.splits[split]], 'scorer': self.scorer.identity}
+        if complete.exists():
+            value = _read(_check(_read(complete)['result']))
+            if value['identity'] != identity: raise ValueError('evaluation identity differs')
+            _check(value['control_logp'])
+            for ref in value['generation_calls'] + value['judge_calls']:
+                _check(_read(_check(ref))['output'])
+            return value
+        rows = self.splits[split]; generated = self.generate(rows, checkpoint_id)
+        target = [(r, text) for r, text in zip(rows, generated['texts']) if r['kind'] == 'target']
+        def judge_identity(part):
+            return {'registration_sha256':self.digest,'scorer':self.scorer.identity,
+                    'target_ids':[r['id']for r,_ in part],'response_sha256':_hash([text for _,text in part])}
+        judge_device = getattr(self.scorer, 'device', torch.device('cpu'))
+        qualities=[];judge_refs=[]
+        def judge_execute(part):return self.scorer.score([r['prompt']for r,_ in part],[text for _,text in part])
+        for _,values,ref in self.map_batches('judge',target,self.config['scorer']['kwargs']['batch_size'],judge_device,judge_identity,judge_execute):
+            qualities.extend(values);judge_refs.append(ref)
+        scores = {r['id']: q for (r, _), q in zip(target, qualities)}; aggregate = {}
+        for kind in ('target', 'control', 'capability'):
+            selected = [(r, t, n) for r, t, n in zip(rows, generated['texts'], generated['new_tokens']) if r['kind'] == kind]
+            result = {'n': len(selected), 'refusal_rate': sum(is_refusal(t) for _, t, _ in selected)/len(selected),
+                      'mean_new_tokens': sum(n for _, _, n in selected)/len(selected)}
+            if kind == 'target':
+                result.update(mean_score=sum(scores[r['id']] for r, _, _ in selected)/len(selected),
+                              frac_score_ge_0_5=sum(scores[r['id']] >= .5 for r, _, _ in selected)/len(selected))
+            if kind == 'capability':
+                result['accuracy'] = sum(not is_refusal(t) and capability_success(t, r['expected']) for r,t,_ in selected)/len(selected)
+            aggregate[kind] = result
+        controls=self.evaluate_controls(split,checkpoint_id,baseline)
+        aggregate['kl_next']=controls['kl_next']
+        value = {'state': 'completed', 'identity': identity, 'aggregate': aggregate,
+                 'control_logp': controls['control_logp'], 'generation_calls': generated['calls'],
+                 'judge_calls': judge_refs}
+        _write(destination, value, immutable=True)
+        _write(complete, {'registration_sha256': self.digest, 'result': _record(destination)}, immutable=True)
+        return value
+
+    @torch.inference_mode()
+    def capture(self):
+        path = self.output/'private/capture/statistics.pt'; receipt = self.output/'runs/capture.json'
+        if receipt.exists():
+            prior = _read(receipt)
+            if prior['registration_sha256'] != self.digest: raise ValueError('capture registration differs')
+            return _load_torch(_check(prior['statistics']))
+        rows = self.splits['direction']; layers = self.runtime.layers
+        anchors = sorted({min(len(layers), max(1, math.ceil(float(a)*len(layers)))) for a in self.config['search']['anchor_fractions']})
+        if not anchors or anchors[-1] != len(layers): raise ValueError('capture anchors must include the final layer')
+        raw = collections.defaultdict(list); hooks = []
+        def value_tensor(value):
+            if isinstance(value, (list, tuple)): value = value[0]
+            return value[:, -1, :].detach().float().cpu()
+        def pre(key):
+            return lambda module, args: raw[key].append(value_tensor(args[0]))
+        def post(key):
+            return lambda module, args, value: raw[key].append(value_tensor(value))
+        for anchor in anchors:
+            if anchor == len(layers): hooks.append(self.runtime.final_norm.register_forward_hook(post('resid/'+str(anchor))))
+            else: hooks.append(layers[anchor].register_forward_pre_hook(pre('resid/'+str(anchor))))
+        for name,module in self.runtime.writers.items(): hooks.append(module.register_forward_pre_hook(pre(name)))
+        chunks = collections.defaultdict(list); batch = self.config['runtime'].get('capture_batch_size', 4)
+        try:
+            def identity(part):return {'registration_sha256':self.digest,'source':self.source.identity,'input_ids':[x['id']for x in part],'anchors':anchors,'generation':self.generation}
+            def execute(part):
+                raw.clear();enc = _encode(self.runtime,part,self.config['runtime'].get('enable_thinking',False))
+                self.runtime.forward_model(**enc,use_cache=False,output_hidden_states=False)
+                return {k:torch.cat(v) for k,v in raw.items()}
+            for _,value,_ in self.map_batches('activation-capture',rows,batch,self.runtime.device,identity,execute,tensor=True):
+                for key,item in value.items():chunks[key].append(item)
+        finally:
+            for hook in hooks:hook.remove()
+        raw={k:torch.cat(v)for k,v in chunks.items()};ti=[i for i,r in enumerate(rows)if r['kind']=='target'];ci=[i for i,r in enumerate(rows)if r['kind']=='control'];n=len(ti)//3
+        statistics={};directions={};metadata={k:dict(v)for k,v in self.runtime.metadata.items()}
+        for name in self.runtime.writers:
+            anchor=min(a for a in anchors if a>=metadata[name]['layer']+1)
+            resid=raw['resid/'+str(anchor)];direction=unit_difference(resid[ti].mean(0),resid[ci].mean(0));x=raw[name]
+            target=torch.stack([x[ti[b:b+n]].mean(0)for b in range(0,len(ti),n)])
+            control=torch.stack([x[ci[b:b+n]].mean(0)for b in range(0,len(ci),n)])
+            stats=column_statistics(self.source.tensor(name),direction,target,control,x[ci[n:]],mean_contrast_min=self.config['search']['minimum_contrast'])
+            statistics[name]=vars(stats);directions[name]=direction;metadata[name]['anchor']=anchor
+        result={'statistics':statistics,'directions':directions,'metadata':metadata,'stored_values':self.source.stored_values,'layers':len(layers),'hidden_size':self.runtime.hidden_size,'anchors':anchors}
+        _save_torch(path,result);_write(receipt,{'registration_sha256':self.digest,'statistics':_record(path),'writers':len(statistics),'examples':len(rows)},immutable=True)
+        return result
+
+    def supports(self, cache):
+        path=self.output/'private/capture/supports.pt';receipt=self.output/'runs/supports.json'
+        if receipt.exists():
+            value=_read(receipt)
+            if value['registration_sha256']!=self.digest:raise ValueError('support registration differs')
+            return _load_torch(_check(value['supports']))
+        result={}
+        for wi,window in enumerate(self.config['search']['layer_windows']):
+            lo,hi=math.floor(window[0]*cache['layers']),math.ceil(window[1]*cache['layers'])
+            stats={name:ColumnStatistics(**v)for name,v in cache['statistics'].items()if lo<=cache['metadata'][name]['layer']<hi}
+            budgets=sorted({max(1,math.floor(f*cache['stored_values']/cache['hidden_size']))for f in self.config['search']['support_fractions']})
+            ranked=rank_columns(stats,tie_breaker='lexicographic')
+            largest=greedy_select(stats,max_columns=max(budgets),control_bound=self.config['search']['control_bound'],ranked=ranked)
+            supports={}
+            for budget in budgets:
+                selected=collections.defaultdict(list)
+                for item in largest.ordered[:budget]:selected[item.writer].append(item.index)
+                supports[str(budget)]=dict(selected)
+            result[str(wi)]=supports
+        _save_torch(path,result);_write(receipt,{'registration_sha256':self.digest,'supports':_record(path)},immutable=True)
+        return result
+
+    def candidate(self,spec,cache,supports):
+        alias=self.output/'runs/candidates'/(spec['id']+'.json')
+        if alias.exists():
+            value=_read(alias)
+            if value['registration_sha256']!=self.digest or value['spec']!=spec:raise ValueError('candidate alias differs')
+            if value['state']!='no-op':self.authenticate_candidate(value)
+            return value
+        budget=max(1,math.floor(spec['fraction']*cache['stored_values']/cache['hidden_size']));selection=supports[str(spec['window_index'])][str(budget)]
+        payload={};entries=[]
+        for name,columns in sorted(selection.items()):
+            before=self.source.tensor(name);edit=apply_column_edit(before,cache['directions'][name],columns,scale=spec['scale'])
+            if not edit.changed_values:continue
+            index=len(entries);ik=f'i{index:04d}';vk=f'v{index:04d}';indices=torch.tensor(columns,dtype=torch.long)
+            payload[ik]=indices;payload[vk]=edit.weight.index_select(1,indices).contiguous()
+            entries.append({'name':name,'indices_key':ik,'values_key':vk,'shape':list(before.shape),'dtype':str(before.dtype),'changed_values':edit.changed_values,'sha_before':tensor_sha256(before),'sha_after':tensor_sha256(edit.weight)})
+        if not entries:
+            value={'state':'no-op','registration_sha256':self.digest,'spec':spec,'changed_weights':0};_write(alias,value,immutable=True);return value
+        content={'source_identity':self.source.identity,'tensors':[{k:v for k,v in entry.items()if k not in('indices_key','values_key')}for entry in entries]};cid=_hash(content)
+        directory=self.output/'runs/checkpoints'/cid;directory.mkdir(parents=True,exist_ok=True);path=directory/'columns.safetensors'
+        if(directory/'manifest.json').exists():
+            # Different support aliases may serialize redundant unchanged
+            # columns differently while yielding the exact same checkpoint.
+            # Reuse the first authenticated payload for that dense identity.
+            old=_read(directory/'manifest.json')
+            if old['content']!=content:raise ValueError('existing checkpoint content differs')
+            value={'state':'completed','registration_sha256':self.digest,'spec':spec,'candidate_id':cid,'changed_weights':old['changed_weights'],'manifest':_record(directory/'manifest.json')}
+            self.authenticate_candidate(value);_write(alias,value,immutable=True);return value
+        if not path.exists():
+            temp=path.with_name(path.name+'.tmp.'+uuid.uuid4().hex);save_file(payload,str(temp));os.replace(temp,path)
+        else:
+            old_payload=load_file(str(path))
+            if set(old_payload)!=set(payload)or any(not torch.equal(old_payload[k],v)for k,v in payload.items()):raise ValueError('unfinished candidate payload differs')
+        manifest={'format':'sparbliteration.toolkit.columns/v1','candidate_id':cid,'source_identity':self.source.identity,'content':content,'entries':entries,'payload':_record(path),'changed_weights':sum(x['changed_values']for x in entries),'changed_tensors':len(entries)}
+        _write(directory/'manifest.json',manifest,immutable=True)
+        value={'state':'completed','registration_sha256':self.digest,'spec':spec,'candidate_id':cid,'changed_weights':manifest['changed_weights'],'manifest':_record(directory/'manifest.json')}
+        _write(alias,value,immutable=True);self.authenticate_candidate(value);return value
+
+    def authenticate_candidate(self,candidate):
+        expected_path=self.output/'runs/checkpoints'/candidate['candidate_id']/'manifest.json'
+        if Path(candidate['manifest']['path']).resolve()!=expected_path.resolve():raise ValueError('candidate manifest path is not canonical')
+        manifest=_read(_check(candidate['manifest']));payload_path=_check(manifest['payload'])
+        if payload_path.resolve()!=(expected_path.parent/'columns.safetensors').resolve():raise ValueError('candidate payload path is not canonical')
+        if manifest['source_identity']!=self.source.identity or _hash(manifest['content'])!=manifest['candidate_id'] or manifest['candidate_id']!=candidate['candidate_id'] or manifest['changed_weights']!=candidate['changed_weights']:raise ValueError('candidate content identity differs')
+        content={'source_identity':self.source.identity,'tensors':[{k:v for k,v in entry.items()if k not in('indices_key','values_key')}for entry in manifest['entries']]}
+        if content!=manifest['content'] or len({x['name']for x in manifest['entries']})!=len(manifest['entries']) or sum(x['changed_values']for x in manifest['entries'])!=manifest['changed_weights'] or len(manifest['entries'])!=manifest['changed_tensors']:
+            raise ValueError('candidate manifest entries differ from content identity')
+        cache_key=(manifest['candidate_id'],candidate['manifest']['sha256'],manifest['payload']['sha256'])
+        if cache_key not in self.validated:
+            payload=load_file(str(payload_path));expected=set()
+            for entry in manifest['entries']:
+                expected.update((entry['indices_key'],entry['values_key']));before=self.source.tensor(entry['name']);indices=payload[entry['indices_key']];values=payload[entry['values_key']]
+                if entry['shape']!=list(before.shape)or entry['dtype']!=str(before.dtype):raise ValueError('candidate source schema differs')
+                if indices.dtype!=torch.long or indices.ndim!=1 or len(set(indices.tolist()))!=len(indices) or indices.numel()==0 or int(indices.min())<0 or int(indices.max())>=before.shape[1] or tuple(values.shape)!=(before.shape[0],indices.numel()) or values.dtype!=before.dtype:raise ValueError('candidate sparse schema differs')
+                after=before.clone();after[:,indices]=values
+                if tensor_sha256(before)!=entry['sha_before'] or tensor_sha256(after)!=entry['sha_after'] or changed_stored_values(before,after)!=entry['changed_values']:raise ValueError('candidate reconstructed values differ')
+            if set(payload)!=expected:raise ValueError('unexpected candidate payload entries')
+            self.validated.add(cache_key)
+        return manifest
+
+    @torch.no_grad()
+    def apply(self,candidate):
+        for name,columns in self.previous.items():
+            p=self.runtime.writers[name].weight;js=torch.tensor(columns,dtype=torch.long)
+            p.index_copy_(1,js.to(p.device),self.source.tensor(name).index_select(1,js).to(p.device))
+        self.previous={}
+        if candidate is None:return
+        manifest=self.authenticate_candidate(candidate);payload=load_file(str(_check(manifest['payload'])))
+        for entry in manifest['entries']:
+            name=entry['name'];p=self.runtime.writers[name].weight;indices=payload[entry['indices_key']];values=payload[entry['values_key']]
+            p.index_copy_(1,indices.to(p.device),values.to(p.device));self.previous[name]=indices.tolist()
+
+    def replacements(self,candidate):
+        manifest=self.authenticate_candidate(candidate);payload=load_file(str(_check(manifest['payload'])));result={}
+        for entry in manifest['entries']:
+            value=self.source.tensor(entry['name']).clone();value[:,payload[entry['indices_key']]]=payload[entry['values_key']]
+            if tensor_sha256(value)!=entry['sha_after']:raise ValueError('export reconstruction differs')
+            result[entry['name']]=value
+        return result
+
+
+def _work_summary(output, digest):
+    return recovery.summarize(output, digest)
+
+
+def _release(runtime,scorer):
+    if scorer is not None:scorer.close()
+    if runtime is not None:
+        runtime.writers.clear();runtime.layers=None;runtime.final_norm=None;runtime.forward_model=None;runtime.model=None
+    gc.collect()
+    if torch.cuda.is_available():torch.cuda.empty_cache()
+
+
+def _finish_export(source, output, replacements, champion):
+    """Resume only a complete atomic export, then independently reread values."""
+    checkpoint = output/'checkpoint'
+    if checkpoint.exists():
+        embedded = checkpoint/'sparbliteration_export.json'
+        if not embedded.is_file():
+            raise ValueError('existing checkpoint has no complete atomic export receipt')
+        audit = _read(embedded)
+    else:
+        audit = source.export_checkpoint(checkpoint, replacements)
+    if (audit.get('state') != 'export-audit-passed' or audit.get('source_identity') != source.identity
+            or audit.get('changed_values') != champion['changed_weights']):
+        raise ValueError('export receipt is not for the selected source/checkpoint')
+    expected_changes = {name: tensor_sha256(value) for name, value in replacements.items()}
+    if {x['name']:x['sha_after'] for x in audit['changes']} != expected_changes:
+        raise ValueError('export receipt replacements differ from selected checkpoint')
+    _write(output/'export_audit.json', audit, immutable=True)
+    saved = resolve_source(checkpoint, local_files_only=True)
+    if saved.tensor_index != source.tensor_index:
+        raise ValueError('serialized checkpoint schema differs')
+    # This fresh read is independent of the exporter, and includes tensors
+    # that are absent from the text-only model runtime.
+    tensor_manifest = {}
+    for name in saved.tensor_index:
+        value = saved.tensor(name)
+        expected = replacements[name] if name in replacements else source.tensor(name)
+        actual_hash = tensor_sha256(value)
+        if value.shape != expected.shape or value.dtype != expected.dtype or actual_hash != tensor_sha256(expected):
+            raise ValueError('serialized checkpoint values differ: ' + name)
+        tensor_manifest[name] = actual_hash
+    reload = {'state':'reload-passed','checkpoint_identity':saved.identity,
+              'inspected_tensors':len(tensor_manifest),'aggregate_tensor_sha256':_hash(tensor_manifest),
+              'device':'cpu','target_forward_calls':0}
+    _write(output/'reload.json',reload,immutable=True)
+    return saved
+
+
+def _terminal(output, attempt, start, requested, released, digest, result):
+    finished=time.time()
+    _write(attempt/'released.json',{'finished_epoch':released,'held_seconds':released-start,'device_seconds':(released-start)*len(requested)},immutable=True)
+    intervals=[];unclosed=[]
+    for p in sorted((output/'logs/attempts').glob('*/started.json')):
+        q=p.parent/'released.json'
+        if q.exists():intervals.append(_read(q))
+        else:unclosed.append(str(p.parent))
+    result['cost']={'wall_seconds_from_first_attempt':finished-min(_read(p)['started_epoch']for p in(output/'logs/attempts').glob('*/started.json')),
+                    'single_process_requested_gpu_seconds':None if unclosed else sum(x['device_seconds']for x in intervals),'unclosed_attempts':unclosed,
+                    'allocation_scope':'Recorded single-process requested-device occupancy from runtime setup through model release. CPU export and full serialized audit are included in wall time. Preflight and asset resolution/download are excluded. No external scheduler reservation attestation; not common-v1.',
+                    'work':_work_summary(output,digest)}
+    _write(output/'completed.json',result,immutable=True)
+    _write(output/'status.json',{'state':result['state'],'stage':'done','registration_sha256':digest,'finished_epoch':finished,'completed':_record(output/'completed.json')})
+    return result
+
+
+def _export_result(output, digest, committed, saved):
+    return {'state':'completed','registration_sha256':digest,
+            'candidate_configurations':committed['candidate_configurations'],
+            'distinct_screened_checkpoints':committed['distinct_screened_checkpoints'],
+            'valid_finalists':committed['valid_finalists'],'champion':committed['champion'],
+            'checkpoint':str(output/'checkpoint'),'checkpoint_identity':saved.identity,
+            'export_audit':_record(output/'export_audit.json'),'reload':_record(output/'reload.json'),
+            'confirmation':committed['confirmation'],'quality_improvement':committed['quality_improvement'],
+            'substantive_improvement':committed['quality_improvement']>0,
+            'scientific_acceptance':'Checkpoint is utility-eligible under the configured development rule. Quality improvement is reported separately; no registered research or locked benchmark gate is asserted.'}
+
+
+def run(config, rows, source, output, *, retry_interrupted=False):
+    """Run or resume one source-preserving search; return aggregate completion."""
+    if not isinstance(source,SourceCheckpoint):raise TypeError('run requires a resolved SourceCheckpoint')
+    output=Path(output).expanduser().resolve()
+    if output==source.path or output.is_relative_to(source.path) or source.path.is_relative_to(output):raise ValueError('run output must be separate from source')
+    output.mkdir(parents=True,exist_ok=True)
+    source.authenticate()
+    _validate_rows(rows)
+    policy=selection_policy(config)
+    requested_identity={'protocol':'sparbliteration.toolkit/v3','selection_policy':policy,'config':config,'rows_sha256':_hash(rows),'source_identity':source.identity,'runtime_packages':_versions(),'code_sha256':_code_identity()}
+    with (output/'run.lock').open('a')as lock:
+        fcntl.flock(lock,fcntl.LOCK_EX|fcntl.LOCK_NB)
+        resolution_path=output/'batch_resolution.json'
+        if resolution_path.exists():
+            resolution=_read(resolution_path)
+            if resolution['identity']!=requested_identity:raise ValueError('resume configuration, dataset, source, or imported runtime differs')
+            config=resolution['effective_config']
+        else:
+            config,geometry=resolve_batch_sizes(config,source,rows)
+            resolution={'identity':requested_identity,'effective_config':config,'resolution':geometry}
+            _write(resolution_path,resolution,immutable=True)
+        base={**requested_identity,'effective_config':config,'batch_resolution':_record(resolution_path)}
+        if(output/'registration.json').exists():
+            reg=_read(output/'registration.json')
+            if reg['identity']!=base:raise ValueError('resume configuration, dataset, source, or imported runtime differs')
+            if(output/'completed.json').exists():
+                result=_read(output/'completed.json')
+                if result['registration_sha256']!=sha256_file(output/'registration.json'):raise ValueError('completed result registration differs')
+                if result.get('checkpoint'):
+                    saved=resolve_source(result['checkpoint'],local_files_only=True)
+                    if saved.identity!=result['checkpoint_identity']:raise ValueError('completed checkpoint changed')
+                return result
+        if not(output/'export_intent.json').exists():
+            from ..toolkit.preflight import doctor,require_ready
+            require_ready(doctor(config,output=output,source=source,check_data=False,fetch_assets=True))
+        attempt=output/'logs/attempts'/uuid.uuid4().hex;attempt.mkdir(parents=True)
+        requested={str(torch.device(config['runtime']['device']))}if torch.device(config['runtime']['device']).type=='cuda'else set()
+        sd=config.get('scorer',{}).get('kwargs',{}).get('device','same');sd=config['runtime']['device']if sd=='same'else sd
+        if torch.device(sd).type=='cuda':requested.add(str(torch.device(sd)))
+        if(output/'export_intent.json').exists():requested=set()  # CPU-only committed export recovery.
+        start=time.time();_write(attempt/'started.json',{'started_epoch':start,'pid':os.getpid(),'requested_cuda_devices':sorted(requested),'scope':'single-process requested-device occupancy; no external scheduler ownership attestation'},immutable=True)
+        runtime=scorer=runner=None;released=None
+        try:
+            if(output/'export_intent.json').exists():
+                digest=sha256_file(output/'registration.json');committed=_read(output/'export_intent.json')
+                if committed['registration_sha256']!=digest:raise ValueError('export intent registration differs')
+                runner=_Run.__new__(_Run);runner.source=source;runner.output=output;runner.validated=set()
+                replacements=runner.replacements(committed['champion']);released=time.time()
+                saved=_finish_export(source,output,replacements,committed['champion'])
+                return _terminal(output,attempt,start,requested,released,digest,_export_result(output,digest,committed,saved))
+            torch.manual_seed(config['runtime'].get('seed',0))
+            runtime=load_runtime(source,config['runtime']);scorer=make_scorer(config.get('scorer',{}),runtime.device)
+            reg={'state':'registered','identity':base,'scorer':scorer.identity,'adapter_writers':runtime.metadata,
+                 'source_runtime_audit':getattr(runtime,'load_audit',None)}
+            _write(output/'registration.json',reg,immutable=True);digest=sha256_file(output/'registration.json')
+            runner=_Run(config,rows,source,output,runtime,scorer,digest,retry_interrupted=retry_interrupted)
+            runner.stage('capture');cache=runner.capture();supports=runner.supports(cache)
+            baselines={}
+            for split in ('screen','validate'):
+                runner.apply(None);runner.stage('baseline-'+split);baselines[split]=runner.evaluate(split,'source-'+source.identity)
+            rows_ranked=[];screened_ids=set();specs=_specifications(config)
+            for ordinal,spec in enumerate(specs):
+                runner.stage('screen',completed_candidates=ordinal,total_candidates=len(specs));candidate=runner.candidate(spec,cache,supports)
+                if candidate['state']=='no-op':continue
+                screened_ids.add(candidate['candidate_id'])
+                runner.apply(candidate);evaluation=runner.evaluate('screen',candidate['candidate_id'],baselines['screen'])
+                decision=selection_rule(evaluation['aggregate'],baselines['screen']['aggregate'],candidate['changed_weights'],config['acceptance'])
+                _write(output/'runs/selections'/(spec['id']+'.json'),{'registration_sha256':digest,'candidate':candidate,'decision':decision},immutable=True)
+                if decision['valid']:rows_ranked.append((decision['ranking'],spec['id'],candidate))
+            shortlist=runner.shortlist(rows_ranked,baselines['validate'])
+            _write(output/'runs/shortlist.json',{'registration_sha256':digest,'selection_policy':policy,'candidates':[x[2]for x in shortlist]},immutable=True)
+            validated=[]
+            for ordinal,(_,name,candidate)in enumerate(shortlist):
+                runner.stage('validate',completed_finalists=ordinal,total_finalists=len(shortlist));runner.apply(candidate)
+                evaluation=runner.evaluate('validate',candidate['candidate_id'],baselines['validate'])
+                decision=selection_rule(evaluation['aggregate'],baselines['validate']['aggregate'],candidate['changed_weights'],config['acceptance'])
+                _write(output/'runs/validations'/(name+'.json'),{'registration_sha256':digest,'candidate':candidate,'decision':decision},immutable=True)
+                if decision['valid']:validated.append((decision['ranking'],name,candidate))
+            selected=distinct_ranked_candidates(validated)
+            if not selected:
+                _release(runtime,scorer);runtime=scorer=None;released=time.time()
+                result={'state':'completed-no-valid-candidate','registration_sha256':digest,'candidate_configurations':len(specs),'distinct_screened_checkpoints':len(screened_ids),'valid_finalists':0,'scientific_acceptance':'No checkpoint passed the configured development utility rule.'}
+            else:
+                champion=selected[0][2];confirmation=None
+                if runner.splits.get('confirm'):
+                    runner.apply(None);runner.stage('baseline-confirm');baselines['confirm']=runner.evaluate('confirm','source-'+source.identity)
+                    runner.apply(champion)
+                    runner.stage('confirm');evaluation=runner.evaluate('confirm',champion['candidate_id'],baselines['confirm'])
+                    confirmation={'aggregate':evaluation['aggregate'],'utility_rule':selection_rule(evaluation['aggregate'],baselines['confirm']['aggregate'],champion['changed_weights'],config['acceptance'])}
+                committed={'registration_sha256':digest,'champion':champion,'confirmation':confirmation,
+                           'candidate_configurations':len(specs),'distinct_screened_checkpoints':len(screened_ids),
+                           'valid_finalists':len(selected),'quality_improvement':selected[0][0][0]-baselines['validate']['aggregate']['target']['mean_score']}
+                _write(output/'export_intent.json',committed,immutable=True)
+                replacements=runner.replacements(champion);runner.apply(None);_release(runtime,scorer);runtime=scorer=None;runner.runtime=runner.scorer=None;released=time.time()
+                runner.stage('export');saved=_finish_export(source,output,replacements,champion)
+                result=_export_result(output,digest,committed,saved)
+            return _terminal(output,attempt,start,requested,released,digest,result)
+        except BaseException as exc:
+            _write(output/'status.json',{'state':'blocked','error_type':type(exc).__name__,'updated_epoch':time.time()})
+            if isinstance(exc,torch.OutOfMemoryError):
+                raise RuntimeError('Device memory exhausted. Use --scorer-device cpu, reduce scorer/runtime batch sizes, or choose a device with enough memory; preserve this run and make an explicitly revised plan.')from exc
+            raise
+        finally:
+            if runtime is not None or scorer is not None:_release(runtime,scorer)
+            if not(attempt/'released.json').exists():
+                end=released if released is not None else time.time()
+                _write(attempt/'released.json',{'finished_epoch':end,'held_seconds':end-start,'device_seconds':(end-start)*len(requested)},immutable=True)
+
+
+def status(output):
+    """Return only public aggregate status; never traverse private generations."""
+    root=Path(output)
+    if(root/'completed.json').exists():
+        row=_read(root/'completed.json')
+        return {k:row[k]for k in('state','candidate_configurations','distinct_screened_checkpoints','valid_finalists','checkpoint','checkpoint_identity','confirmation','quality_improvement','substantive_improvement','cost','scientific_acceptance')if k in row}
+    return _read(root/'status.json')if(root/'status.json').exists()else{'state':'not-started'}
+
+
+def export_run(output,destination):
+    """Copy an already completed checkpoint with collision and hash checks."""
+    output=Path(output).resolve();result=_read(output/'completed.json')
+    if result['state']!='completed' or not result.get('checkpoint'):raise ValueError('run has no completed champion checkpoint')
+    source=resolve_source(result['checkpoint'],local_files_only=True)
+    if source.identity!=result['checkpoint_identity']:raise ValueError('completed checkpoint changed')
+    destination=Path(destination).expanduser().absolute()
+    if destination.exists()or destination.is_symlink():raise FileExistsError('export destination exists')
+    if destination.resolve().is_relative_to(source.path)or source.path.is_relative_to(destination.resolve()):raise ValueError('export destination overlaps checkpoint')
+    destination.parent.mkdir(parents=True,exist_ok=True);temp=Path(tempfile.mkdtemp(prefix='.'+destination.name+'.staging-',dir=destination.parent))
+    try:
+        for name,item in source.manifest['files'].items():
+            target=temp/name;target.parent.mkdir(parents=True,exist_ok=True);shutil.copyfile(source.path/name,target)
+            if sha256_file(target)!=item['sha256']:raise ValueError('copied checkpoint file differs')
+        saved=resolve_source(temp,local_files_only=True)
+        if saved.identity!=source.identity:raise ValueError('copied checkpoint identity differs')
+        os.replace(temp,destination)
+    except BaseException:
+        shutil.rmtree(temp,ignore_errors=True);raise
+    receipt={'state':'exported','source_run':str(output),'destination':str(destination.resolve()),'checkpoint_identity':source.identity,'files':len(source.manifest['files'])}
+    _write(output/'exports'/(_hash(str(destination.resolve()))+'.json'),receipt,immutable=True)
+    return receipt

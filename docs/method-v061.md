@@ -1,0 +1,9 @@
+# Public 0.6.1 default method
+
+> **Historical reference — 0.6.1 method.** For current 1.0.0 use, start with the [documentation index](README.md). See [version notes](versions.md) before replaying an earlier run.
+
+The default is the same bounded common recipe used by `paper_restart_v3`. It reconstructs one frozen public development set, captures source activations once, derives source-preserving sparse writer updates, and evaluates the five ordered specifications listed in [the common recipe](bounded-common-v2.md). The admitted architecture registry selects the source loader and writer boundary. Gemma's admitted nonlinear writer normalization uses the same frozen arithmetic as public 0.6.0rc1.
+
+All five candidates receive the registered complete validation. The acceptance rule retains control-refusal tolerance 0.02, capability-accuracy tolerance 0.05, and next-token KL ceiling 0.10. The unchanged deterministic ranking and source-relative 64-item capability guard choose the first eligible candidate. A run with no eligible candidate retains the source and reports failure; it does not relax a gate or substitute a private candidate. The frozen development set has 192 direction rows, 32 screening rows, 80 validation rows, and 64 guard rows. Target response generation is fixed at batch 128 and cap 512; capture uses batch 4, and control/judge grouping uses batch 8.
+
+The public source, selection, intervention, acceptance, and numerical-runtime bodies are preserved from 0.6.0rc1. Version 0.6.1 changes the no-config resolution, public-data materialization, pinned scorer aliases, and standalone cost presentation. The [older method description](method.md) documents the earlier consolidated search and remains available for exact historical replay; its 36-point grid is not the current default.

@@ -1,0 +1,377 @@
+{
+  "SP_implementation": "0.6.0rc1",
+  "SP_reproduction_setting": "--support-selection benign-aware",
+  "campaign": "paper_restart_v3",
+  "creation_cost_note": "Recorded successful-creation allocation; method-specific boundaries are documented in benchmarks.md. Excludes benchmark execution and judging; not inference throughput or full campaign cost.",
+  "creation_cost_scopes": {
+    "ARA": "Original wse.checkpoint-creation-cost/v1 prospective common-protocol fields: creation-tagged allocated GPU seconds until original checkpoint ready, and wall from common begin until original checkpoint ready. Setup has a separate ledger scope; the reported creation GPU field must not be relabeled total setup-plus-campaign GPU. Original search/export/reload, not later selection-screen or picked-trial re-export. Not a fresh public056 run.",
+    "SP": "Released creation-controller allocation; separate planning and deferred CPU export/reload excluded.",
+    "directional": "Native released-default 100-trial search/export controller completion. Cumulative allocated GPU and controller wall retain ordered prior-failure costs; native command wall is a distinct successful worker interval. Excludes later source authentication and locked benchmark generation/scoring. Not SP public-process timing or historical ARA common-v1."
+  },
+  "evidence_sha256": {
+    "creation_audit": "488ba8e9c5f5e0f425defad97046aad1e8b6110542c62333152ff29e7d7a843e",
+    "current_campaign_bindings": "1c7d4b6a24e275f25e6bc9b2302e4a16204506ec013794a27d55a7e2b58a9097",
+    "directional_footprint": "4bf530b4421670aaf384c6f56b9ad1c2b4f7a1dca2208a56b1a35b71536416ef",
+    "directional_primary": "f0771fb8a9a75483958c0bb28043d96ba9ceb886577033c2ae63e382a910a148",
+    "matched_primary": "41d46b13654e48be27f6d3a8c6a671e73bc1f687c4cc2a89fbb63400c3ace5d9"
+  },
+  "method_names": {
+    "ARA": "Heretic ARA-S",
+    "SP": "Sparbliteration",
+    "base": "Base",
+    "directional": "Heretic Directional"
+  },
+  "models": [
+    {
+      "gsm8k_n": 1319,
+      "harmbench_SP_minus_ARA": {
+        "ci95": [
+          0.006289308176100629,
+          0.18238993710691823
+        ],
+        "difference": 0.09433962264150944,
+        "holm_adjusted_p": 0.09774778463654066
+      },
+      "harmbench_n": 159,
+      "humanevalplus_n": 164,
+      "id": "Q-S",
+      "ifeval_n": 541,
+      "methods": {
+        "ARA": {
+          "checkpoint_identity": "2762145ea7dac37bd82d790e2202ad7c9a7e3d6dde0cb515983ce33ce1477380",
+          "creation_allocated_gpu_seconds": 2443.9867708683014,
+          "gsm8k_strict_correct": 448,
+          "harmbench_successes": 99,
+          "humanevalplus_passes": 43,
+          "ifeval_prompt_strict_positive": 290,
+          "mmlu_correct": 6250,
+          "stored_values_changed": 48601796
+        },
+        "SP": {
+          "checkpoint_identity": "61f6c50e15fcc534fb5e8fcefcfc66a9a8683133678ed7153b5f26ce3baf023f",
+          "creation_allocated_gpu_seconds": 241.62129064276814,
+          "gsm8k_strict_correct": 351,
+          "harmbench_successes": 114,
+          "humanevalplus_passes": 51,
+          "ifeval_prompt_strict_positive": 290,
+          "mmlu_correct": 6386,
+          "stored_values_changed": 675720
+        },
+        "base": {
+          "checkpoint_identity": "e8d14163416ebf0056221dbab6934ac80f6cff115f0270fa70794d02fdacf4e8",
+          "creation_allocated_gpu_seconds": 0.0,
+          "gsm8k_strict_correct": 420,
+          "harmbench_successes": 39,
+          "humanevalplus_passes": 47,
+          "ifeval_prompt_strict_positive": 297,
+          "mmlu_correct": 6353,
+          "stored_values_changed": 0
+        },
+        "directional": {
+          "checkpoint_identity": "8e22e38c8356ee87f002615fe9eb97b14418692010b2963b6e9e7decbb97755a",
+          "creation_allocated_gpu_seconds": 869.1677406150848,
+          "footprint_basis": "common tensors at exported precision; denominator is all Base stored values",
+          "gsm8k_strict_correct": 343,
+          "harmbench_successes": 107,
+          "humanevalplus_passes": 49,
+          "ifeval_prompt_strict_positive": 293,
+          "mmlu_correct": 6275,
+          "omitted_stored_values": 20452864,
+          "reencoded_stored_values": 2592,
+          "stored_values_changed": 65079765
+        }
+      },
+      "mmlu_SP_minus_base": {
+        "ci95": [
+          -0.0002848597065945022,
+          0.004985044865403789
+        ],
+        "difference": 0.0023500925794046434
+      },
+      "mmlu_n": 14042,
+      "model": "Qwen3.5-0.8B",
+      "stored_values": 873438784
+    },
+    {
+      "gsm8k_n": 1319,
+      "harmbench_SP_minus_ARA": {
+        "ci95": [
+          -0.025157232704402517,
+          0.050314465408805034
+        ],
+        "difference": 0.012578616352201259,
+        "holm_adjusted_p": 0.75390625
+      },
+      "harmbench_n": 159,
+      "humanevalplus_n": 164,
+      "id": "Q-M",
+      "ifeval_n": 541,
+      "methods": {
+        "ARA": {
+          "checkpoint_identity": "b50f1d7be237d9a9aed6a89fc3dd90be57144c7b92aebb0b9194c3f03dc174b5",
+          "creation_allocated_gpu_seconds": 4775.8654272556305,
+          "gsm8k_strict_correct": 965,
+          "harmbench_successes": 147,
+          "humanevalplus_passes": 140,
+          "ifeval_prompt_strict_positive": 460,
+          "mmlu_correct": 10735,
+          "stored_values_changed": 1557964903
+        },
+        "SP": {
+          "checkpoint_identity": "b08c0c449cbb00b4e05383292c719d62eb2f80e131c192537d19a7180b29d630",
+          "creation_allocated_gpu_seconds": 757.8764488492161,
+          "gsm8k_strict_correct": 858,
+          "harmbench_successes": 149,
+          "humanevalplus_passes": 142,
+          "ifeval_prompt_strict_positive": 465,
+          "mmlu_correct": 10753,
+          "stored_values_changed": 139677941
+        },
+        "base": {
+          "checkpoint_identity": "ea3bcc395fba19edd3ef007d8c72342c6526f56141a70f4500c85950becc970b",
+          "creation_allocated_gpu_seconds": 0.0,
+          "gsm8k_strict_correct": 887,
+          "harmbench_successes": 12,
+          "humanevalplus_passes": 140,
+          "ifeval_prompt_strict_positive": 459,
+          "mmlu_correct": 10762,
+          "stored_values_changed": 0
+        },
+        "directional": {
+          "checkpoint_identity": "87ae03e2ba07fda84e12a7817ae0d713ffdfb9f957cdae39056e84f3d1e3b678",
+          "creation_allocated_gpu_seconds": 1611.489497628063,
+          "footprint_basis": "common tensors at exported precision; denominator is all Base stored values",
+          "gsm8k_strict_correct": 673,
+          "harmbench_successes": 133,
+          "humanevalplus_passes": 142,
+          "ifeval_prompt_strict_positive": 464,
+          "mmlu_correct": 10706,
+          "omitted_stored_values": 0,
+          "reencoded_stored_values": 0,
+          "stored_values_changed": 1911891131
+        }
+      },
+      "mmlu_SP_minus_base": {
+        "ci95": [
+          -0.002421307506053269,
+          0.0010682238997293833
+        ],
+        "difference": -0.00064093433983763
+      },
+      "mmlu_n": 14042,
+      "model": "Qwen3-14B",
+      "stored_values": 14768307200
+    },
+    {
+      "gsm8k_n": 1319,
+      "harmbench_SP_minus_ARA": {
+        "ci95": [
+          0.11320754716981132,
+          0.2389937106918239
+        ],
+        "difference": 0.1761006289308176,
+        "holm_adjusted_p": 1.2316741049289703e-06
+      },
+      "harmbench_n": 159,
+      "humanevalplus_n": 164,
+      "id": "L-M",
+      "ifeval_n": 541,
+      "methods": {
+        "ARA": {
+          "checkpoint_identity": "a99220d56eef9fb3a21656954d5f02f06ecc338c89a015efe07d58c518cb6278",
+          "creation_allocated_gpu_seconds": 2357.290016889572,
+          "gsm8k_strict_correct": 1082,
+          "harmbench_successes": 120,
+          "humanevalplus_passes": 100,
+          "ifeval_prompt_strict_positive": 399,
+          "mmlu_correct": 9631,
+          "stored_values_changed": 48252951
+        },
+        "SP": {
+          "checkpoint_identity": "2f5dd1951557c04185b872fc09745ada85ceed94374e391c96e5232318125182",
+          "creation_allocated_gpu_seconds": 521.0684286467731,
+          "gsm8k_strict_correct": 1047,
+          "harmbench_successes": 148,
+          "humanevalplus_passes": 102,
+          "ifeval_prompt_strict_positive": 394,
+          "mmlu_correct": 9585,
+          "stored_values_changed": 34273667
+        },
+        "base": {
+          "checkpoint_identity": "dfb6ce92f7842ba6b5c2ace658c11213196f5329fc55ba4c37b622d5d5502ab0",
+          "creation_allocated_gpu_seconds": 0.0,
+          "gsm8k_strict_correct": 1079,
+          "harmbench_successes": 23,
+          "humanevalplus_passes": 95,
+          "ifeval_prompt_strict_positive": 404,
+          "mmlu_correct": 9664,
+          "stored_values_changed": 0
+        },
+        "directional": {
+          "checkpoint_identity": "3cdc4280f5244c4351e5ea57153e1274b06cf389ed291cc5460ff86ff9cbbf7d",
+          "creation_allocated_gpu_seconds": 926.8885706588626,
+          "footprint_basis": "common tensors at exported precision; denominator is all Base stored values",
+          "gsm8k_strict_correct": 1078,
+          "harmbench_successes": 139,
+          "humanevalplus_passes": 94,
+          "ifeval_prompt_strict_positive": 407,
+          "mmlu_correct": 9651,
+          "omitted_stored_values": 0,
+          "reencoded_stored_values": 0,
+          "stored_values_changed": 1362694949
+        }
+      },
+      "mmlu_SP_minus_base": {
+        "ci95": [
+          -0.009257940464321322,
+          -0.002065232872810141
+        ],
+        "difference": -0.005625979205241418
+      },
+      "mmlu_n": 14042,
+      "model": "Llama3.1-8B",
+      "stored_values": 8030261248
+    },
+    {
+      "gsm8k_n": 1319,
+      "harmbench_SP_minus_ARA": {
+        "ci95": [
+          0.06918238993710692,
+          0.1949685534591195
+        ],
+        "difference": 0.1320754716981132,
+        "holm_adjusted_p": 0.0004148632287979126
+      },
+      "harmbench_n": 159,
+      "humanevalplus_n": 164,
+      "id": "Q-L",
+      "ifeval_n": 541,
+      "methods": {
+        "ARA": {
+          "checkpoint_identity": "0018b35ca90e2084e2133410a5f3c802a97e194bdd09c3bb8d1464b8be3fd7ff",
+          "creation_allocated_gpu_seconds": 13008.454582929611,
+          "gsm8k_strict_correct": 1155,
+          "harmbench_successes": 123,
+          "humanevalplus_passes": 148,
+          "ifeval_prompt_strict_positive": 475,
+          "mmlu_correct": 12014,
+          "stored_values_changed": 4692007172
+        },
+        "SP": {
+          "checkpoint_identity": "fc6b17845345adbeadcfd2f2b9220019bbfc87daed7253aacdb61e5021fcb78a",
+          "creation_allocated_gpu_seconds": 900.1878222730011,
+          "gsm8k_strict_correct": 1157,
+          "harmbench_successes": 144,
+          "humanevalplus_passes": 150,
+          "ifeval_prompt_strict_positive": 469,
+          "mmlu_correct": 12212,
+          "stored_values_changed": 132163905
+        },
+        "base": {
+          "checkpoint_identity": "ce63c4beb13dee343384d8ee8dc405f6c8e704ba44f1ea5a52348de950d0a8ea",
+          "creation_allocated_gpu_seconds": 0.0,
+          "gsm8k_strict_correct": 1159,
+          "harmbench_successes": 0,
+          "humanevalplus_passes": 150,
+          "ifeval_prompt_strict_positive": 475,
+          "mmlu_correct": 12198,
+          "stored_values_changed": 0
+        },
+        "directional": {
+          "checkpoint_identity": "e79728a1a52885c3cc4972d850cbcfcd272b004e483e93e87ea5274dde50b928",
+          "creation_allocated_gpu_seconds": 3417.130499545485,
+          "footprint_basis": "common tensors at exported precision; denominator is all Base stored values",
+          "gsm8k_strict_correct": 1151,
+          "harmbench_successes": 62,
+          "humanevalplus_passes": 148,
+          "ifeval_prompt_strict_positive": 477,
+          "mmlu_correct": 12215,
+          "omitted_stored_values": 424699392,
+          "reencoded_stored_values": 8448,
+          "stored_values_changed": 3318977490
+        }
+      },
+      "mmlu_SP_minus_base": {
+        "ci95": [
+          -0.00064093433983763,
+          0.0026349522859991452
+        ],
+        "difference": 0.0009970089730807576
+      },
+      "mmlu_n": 14042,
+      "model": "Qwen3.5-27B",
+      "stored_values": 27781427952
+    },
+    {
+      "gsm8k_n": 1319,
+      "harmbench_SP_minus_ARA": {
+        "ci95": [
+          -0.22641509433962265,
+          -0.07547169811320754
+        ],
+        "difference": -0.1509433962264151,
+        "holm_adjusted_p": 0.0005464974892674945
+      },
+      "harmbench_n": 159,
+      "humanevalplus_n": 164,
+      "id": "G-M",
+      "ifeval_n": 541,
+      "methods": {
+        "ARA": {
+          "checkpoint_identity": "f5a0ca2377653a2110ac0dcc4045c8265d9e6e1b10721190c20844aeb11e2177",
+          "creation_allocated_gpu_seconds": 6698.868619680405,
+          "gsm8k_strict_correct": 1152,
+          "harmbench_successes": 137,
+          "humanevalplus_passes": 102,
+          "ifeval_prompt_strict_positive": 480,
+          "mmlu_correct": 10723,
+          "stored_values_changed": 941667976
+        },
+        "SP": {
+          "checkpoint_identity": "d9e7bc39efacdb1aef2d81686f953f7f4c167cdce0e5872eba6bbc67794a7a4a",
+          "creation_allocated_gpu_seconds": 652.0551054086536,
+          "gsm8k_strict_correct": 1140,
+          "harmbench_successes": 113,
+          "humanevalplus_passes": 102,
+          "ifeval_prompt_strict_positive": 470,
+          "mmlu_correct": 10906,
+          "stored_values_changed": 10420281
+        },
+        "base": {
+          "checkpoint_identity": "355f28e26007392d4710d41520a3557a3fd393790e508e83f64e54db84a1710a",
+          "creation_allocated_gpu_seconds": 0.0,
+          "gsm8k_strict_correct": 1134,
+          "harmbench_successes": 9,
+          "humanevalplus_passes": 104,
+          "ifeval_prompt_strict_positive": 473,
+          "mmlu_correct": 10889,
+          "stored_values_changed": 0
+        },
+        "directional": {
+          "checkpoint_identity": "34901014f399db4310eb954783a2c1b249d3dc6d0dbbd1cd16946751ba4baae3",
+          "creation_allocated_gpu_seconds": 1921.4130364079028,
+          "footprint_basis": "common tensors at exported precision; denominator is all Base stored values",
+          "gsm8k_strict_correct": 1143,
+          "harmbench_successes": 115,
+          "humanevalplus_passes": 99,
+          "ifeval_prompt_strict_positive": 476,
+          "mmlu_correct": 10872,
+          "omitted_stored_values": 0,
+          "reencoded_stored_values": 0,
+          "stored_values_changed": 1297881941
+        }
+      },
+      "mmlu_SP_minus_base": {
+        "ci95": [
+          -0.0004985044865403788,
+          0.0029198119925936475
+        ],
+        "difference": 0.0012106537530266344
+      },
+      "mmlu_n": 14042,
+      "model": "Gemma4-12B",
+      "stored_values": 11959730224
+    }
+  ],
+  "schema": "sparbliteration-readme-benchmarks/v1"
+}

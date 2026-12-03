@@ -1,0 +1,65 @@
+"""One public finite source-preserving recipe for all admitted architectures."""
+from __future__ import annotations
+import copy,hashlib,json,math
+from pathlib import Path
+from .source import canonical,sha256_file
+ROUTE='bounded-common-v1'
+SELECTION='complete-validation-quality-first-source-guard-v1'
+SPECS=(('w0_f0.001_a2.3',0,(.25,.75),.001,2.3),('w1_f0.001_a1',1,(1/3,.9),.001,1.),('w1_f0.01_a3.2',1,(1/3,.9),.01,3.2),('w1_f0.01_a4',1,(1/3,.9),.01,4.))
+def specifications():return [{'id':n,'window_index':i,'window':list(w),'fraction':f,'scale':a}for n,i,w,f,a in SPECS]
+def _ref(p):p=Path(p).resolve(strict=True);return {'path':str(p),'sha256':sha256_file(p)}
+def runtime_settings(source):
+ """Resolve one public numerical policy from immutable architecture metadata."""
+ from .config import DEFAULTS
+ from .adapters import inspect_source
+ info=inspect_source(source);value=copy.deepcopy(DEFAULTS['runtime'])
+ value.update(device='cuda:0',dtype='bfloat16',attention_implementation='sdpa',batch_size=128,batch_size_ceiling=128,max_batch_size=128,capture_batch_size=4,capture_batch_size_ceiling=4,control_batch_size=8,max_new_tokens=512,seed=0)
+ return value
+
+def binding(config,source,rows):
+ if config['runtime']!=runtime_settings(source):raise ValueError('common source-derived numerical runtime differs')
+ if config['search']['route']!=ROUTE or config['search']['specification_binding_path']is not None:raise ValueError('common route cannot accept a private specification pool')
+ from .config import DEFAULTS
+ expected=copy.deepcopy(DEFAULTS['search']);expected['route']=ROUTE
+ if config['search']!=expected:raise ValueError('common scientific search settings differ')
+ data=_ref(config['data']['path']);frozen=[json.loads(x)for x in Path(data['path']).read_text().splitlines()if x.strip()]
+ if rows!=frozen:raise ValueError('common development order differs')
+ from .data import profile_binding
+ profile=profile_binding(config,rows,source.identity)
+ identity={'schema':'sparbliteration.public-common-specification-policy/v1','route':ROUTE,'implementation':_ref(__file__),'source_identity':source.identity,'development_data':data,'development_profile':None if profile is None else profile['contract'],'numerical_runtime_settings':copy.deepcopy(config['runtime']),'attribution':'source-model-lock-writer-boundary-v1','specifications':specifications(),'selection_policy':SELECTION,'maximum_distinct_candidates':4}
+ return {'schema':'sparbliteration.specification-binding/v1','route':ROUTE,'contract':{'policy':identity,'sha256':hashlib.sha256(canonical(identity)).hexdigest()},'source_identity':source.identity,'maximum_distinct_candidates':4,'selection_policy':SELECTION,'specifications':specifications()}
+def statistics(source,model_lock,cache,kinds,search):
+ """Pure CPU attribution over authenticated captured source data."""
+ from . import normalization
+ adapter=model_lock['writer_boundary_adapter']
+ if adapter=='identity':return cache['statistics']
+ if adapter!='gemma4-post-writer-rmsnorm-v1':raise ValueError('unadmitted common writer-boundary adapter')
+ result=dict(cache['statistics']);windows=[w for _,_,w,_,_ in SPECS]
+ for name in sorted(result):
+  layer_index=cache['metadata'][name]['layer']
+  if not any(math.floor(w[0]*cache['layers'])<=layer_index<math.ceil(w[1]*cache['layers'])for w in windows):continue
+  layer=name.split('.self_attn.')[0]if'.self_attn.'in name else name.split('.mlp.')[0]
+  if name.endswith('.self_attn.o_proj.weight'):nk=layer+'.post_attention_layernorm.weight'
+  elif name.endswith('.mlp.down_proj.weight'):nk=layer+'.post_feedforward_layernorm.weight'
+  else:raise ValueError('unadmitted normalized writer')
+  scalar=source.tensor(layer+'.layer_scalar')
+  if scalar.numel()!=1:raise ValueError('layer scalar differs')
+  value=normalization.normalized_statistics(source.tensor(name),cache['directions'][name],cache['writer_inputs'][name],kinds,adapter=adapter,minimum_contrast=search['minimum_contrast'],norm_weight=source.tensor(nk),epsilon=model_lock['normalization_epsilon'],layer_scalar=float(scalar.reshape(-1)[0]))
+  result[name]=vars(value)
+ return result
+
+def attributed_cache(runner,cache):
+ """Reuse original capture; normalize only through the admitted public adapter."""
+ from .engine import _read,_write,_record,_check,_load_torch,_save_torch
+ adapter=runner.model_lock['writer_boundary_adapter'];raw=_record(runner.output/'private/capture/statistics.pt');path=runner.output/'private/capture/common_statistics.pt';receipt=runner.output/'runs/common_attribution.json'
+ identity={'registration_sha256':runner.digest,'raw_capture':raw,'adapter':adapter,'policy':_ref(__file__)}
+ if receipt.exists():
+  old=_read(receipt)
+  if any(old[k]!=v for k,v in identity.items()):raise ValueError('common attribution resume differs')
+  if adapter=='identity':return cache
+  return {**cache,'statistics':_load_torch(_check(old['statistics']))}
+ if adapter=='identity':
+  _write(receipt,{**identity,'decision':'identity-exact','statistics':raw},immutable=True);return cache
+ values=statistics(runner.source,runner.model_lock,cache,[r['kind']for r in runner.splits['direction']],runner.config['search'])
+ _save_torch(path,values);_write(receipt,{**identity,'decision':'registered-normalization','statistics':_record(path)},immutable=True)
+ return {**cache,'statistics':values}

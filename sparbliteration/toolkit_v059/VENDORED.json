@@ -1,0 +1,10 @@
+{
+  "change": "registered selector controls and explicit candidate export; default SP route unchanged",
+  "new_model_runs": 0,
+  "parent": {
+    "path": "/datadrive/ablitweightedit/toolkit/sparbliteration/toolkit_v055/VENDORED.json",
+    "sha256": "f2f6c502e9a882be475aa13a07a3f7b3169a43a6d476bb2224a21318da2d8e90"
+  },
+  "schema": "sparbliteration-versioned-engine-provenance/v1",
+  "status": "candidate-pending-independent-review"
+}

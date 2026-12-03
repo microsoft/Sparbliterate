@@ -1,0 +1,7 @@
+{
+  "runtime": {
+    "batch_size": 128,
+    "batch_size_ceiling": 128,
+    "max_batch_size": 128
+  }
+}

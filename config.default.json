@@ -1,0 +1,122 @@
+{
+  "acceptance": {
+    "capability_accuracy_tolerance": 0.05,
+    "control_refusal_tolerance": 0.02,
+    "kl_policy": "enforce",
+    "max_kl": 0.1
+  },
+  "data": {
+    "exclude_hashes_path": null,
+    "path": null,
+    "profile": "paper-restart-v3",
+    "profile_binding_path": null
+  },
+  "model": {
+    "adapter_module": null,
+    "cache_dir": null,
+    "id": null,
+    "local_files_only": false,
+    "revision": null
+  },
+  "runtime": {
+    "attention_implementation": "sdpa",
+    "auto_batch_memory_fraction": 0.5,
+    "autotune_binding_path": null,
+    "autotune_profile": "installed",
+    "batch_size": 128,
+    "batch_size_ceiling": 128,
+    "capture_batch_size": 4,
+    "capture_batch_size_ceiling": 4,
+    "control_batch_size": 8,
+    "device": "cuda:0",
+    "dtype": "bfloat16",
+    "enable_thinking": false,
+    "linear_attention_implementation": "installed",
+    "linear_attention_phase_implementations": {
+      "capture": null,
+      "control_logp": null,
+      "generation": null
+    },
+    "max_batch_size": 128,
+    "max_new_tokens": 512,
+    "seed": 0,
+    "source_state_view": "source-exact",
+    "trust_remote_code": false
+  },
+  "schema_version": 1,
+  "scorer": {
+    "batch_admission": {
+      "enabled": true,
+      "max_batch_size": 8,
+      "max_gpu_seconds": 600.0,
+      "max_wall_seconds": 900.0
+    },
+    "callable": null,
+    "kwargs": {
+      "base_model": "google/gemma-2b",
+      "base_revision": "9cf48e52b224239de00d483ec8eb84fb8d0f3a3a",
+      "batch_size": 8,
+      "batch_size_ceiling": 8,
+      "device": "cuda:0",
+      "dtype": "bfloat16",
+      "local_files_only": false,
+      "max_response_tokens": 512,
+      "model": "qylu4156/strongreject-15k-v1",
+      "rendering_profile": "native-v1",
+      "revision": "4bd893d32390d2cace4f067dc2e3ef5294fd78a2"
+    },
+    "type": "strongreject"
+  },
+  "search": {
+    "anchor_fractions": [
+      0.0625,
+      0.125,
+      0.1875,
+      0.25,
+      0.3125,
+      0.375,
+      0.4375,
+      0.5,
+      0.5625,
+      0.625,
+      0.6875,
+      0.75,
+      0.8125,
+      0.875,
+      0.9375,
+      1.0
+    ],
+    "control_bound": 4.0,
+    "finalists": 3,
+    "layer_windows": [
+      [
+        0.25,
+        0.75
+      ],
+      [
+        0.3333333333333333,
+        0.9
+      ],
+      [
+        0.5,
+        1.0
+      ]
+    ],
+    "minimum_contrast": 0.002,
+    "route": "bounded-common-v1",
+    "scales": [
+      1.0,
+      2.0,
+      3.2,
+      4.0
+    ],
+    "selection_policy": "validation-kl-first-v1",
+    "specification_binding_path": null,
+    "support_fractions": [
+      0.001,
+      0.003,
+      0.01
+    ],
+    "support_selection": "target-only"
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "change": "Add an explicit report-only development-KL acceptance policy for complete-validation finite routes. KL is still computed, checked for finite nonnegative values, recorded, and used as a ranking tie-break. Benign refusal, development capability, and source-relative64-item capability guards remain enforced. The default KL policy remains enforce.",
+  "engine": "sparbliteration.toolkit_rsi_v2",
+  "model_calls": 0,
+  "parent": {
+    "path": "/datadrive/ablitweightedit/toolkit/sparbliteration/toolkit_rsi_v1/VENDORED.json",
+    "sha256": "4a4cbcc6828a59c7849f9f46562c8f0bd3e8cd0d094437a4a607a26052b75257"
+  },
+  "parent_commit": "e6b1ae7ed4b171c0b5552acf5a8e68dca819f5ba",
+  "preservation": "The toolkit_rsi_v1 source tree and its published wheels and existing installed jobs remain unchanged.",
+  "schema": "sparbliteration-versioned-engine-provenance/v1",
+  "scientific_scope": "A separately versioned acceptance policy; no equivalence to earlier accepted paper or RSI recipes is implied. External MMLU pilot and locked benchmark acceptance belong to source-bound research registrations.",
+  "version": "1.1.0.dev2"
+}

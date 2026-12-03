@@ -1,0 +1,17 @@
+{
+  "change": "Honor the installed Hugging Face offline mode during immutable source resolution. No scientific, data, selection, intervention, acceptance or numerical-runtime change.",
+  "design": {
+    "path": "/datadrive/ablitweightedit/research/experiments/paper_restart_v3/public_offline_resolution_v1/same_version_v1/design_v1.json",
+    "sha256": "7a31061528d169c0a4af7ad7f393e5992d30a04796517dad1676872e46fc6695"
+  },
+  "model_calls": 0,
+  "parent": {
+    "path": "/datadrive/ablitweightedit/toolkit/sparbliteration/toolkit_v100/VENDORED.json",
+    "sha256": "100a31a68f86d0bc4c94e767639cb9aebee1fb470f71e45c11687fdcc187e31f"
+  },
+  "predecessor_review": {
+    "path": "/datadrive/ablitweightedit/research/experiments/paper_restart_v3/public_targetonly_default_v1/implementation_review_v1.json",
+    "sha256": "6c7f061d6fe1a889062ff10a14b7ba8bf9ec17b51626f40b03aaa3979bfbfb16"
+  },
+  "schema": "sparbliteration-versioned-engine-provenance/v1"
+}

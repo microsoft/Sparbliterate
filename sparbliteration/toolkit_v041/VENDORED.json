@@ -1,0 +1,39 @@
+{
+  "gemma_source_keys.py": {
+    "copied_bytes_sha256": "278e3982e5aab532266f3b610604cc3e70e1089d0732027c468fb3b9c649115c",
+    "source": "/datadrive/ablitweightedit/research/experiments/confirmatory_v1/gemma_admission_v2/source_keys.py",
+    "source_sha256": "278e3982e5aab532266f3b610604cc3e70e1089d0732027c468fb3b9c649115c"
+  },
+  "midpoint.py": {
+    "copied_bytes_sha256": "30751a750a5061823128ed368ec7a473567701a34017e9e443b19e0fc3e53bb7",
+    "source": "/datadrive/ablitweightedit/research/experiments/confirmatory_v1/sparbliteration_improvement_v1/fixed_half_step_v1/method.py",
+    "source_sha256": "30751a750a5061823128ed368ec7a473567701a34017e9e443b19e0fc3e53bb7"
+  },
+  "midpoint_selection.py": {
+    "change": "replace fixed-tree dynamic imports with same-package vendored kernels",
+    "ported_sha256": "bbda6d0656d1c6d703de913bc30982ed5c0306a356e733e30412b8b87217010e",
+    "source": "/datadrive/ablitweightedit/research/experiments/confirmatory_v1/sparbliteration_improvement_v1/fixed_half_step_v4/compensated_selection_continuation_v1/selection.py",
+    "source_sha256": "fe5a6e9c9136f96d205600c360b4669ef2a5e8f7eeaa8658404a2ef0845e7fab"
+  },
+  "midpoint_trigger.py": {
+    "change": "replace fixed-tree dynamic imports with same-package vendored kernels",
+    "ported_sha256": "053399435cc8ce967dd9de06f07db433e7fec44c66f4154187600c4875bccef7",
+    "source": "/datadrive/ablitweightedit/research/experiments/confirmatory_v1/sparbliteration_improvement_v1/fixed_half_step_v4/selection.py",
+    "source_sha256": "4e1d45c703d1275f926a2ef2136a9ce6d33cc4987732c9896bcb16f9c1129bdc"
+  },
+  "normalization.py": {
+    "copied_bytes_sha256": "64baf61fe625520935ed206175c51f230af190cadbb260219ca6790adc9b9004",
+    "source": "/datadrive/ablitweightedit/research/experiments/confirmatory_v1/sparbliteration_improvement_v1/normalized_candidate_v2/method.py",
+    "source_sha256": "64baf61fe625520935ed206175c51f230af190cadbb260219ca6790adc9b9004"
+  },
+  "policy.py": {
+    "copied_bytes_sha256": "d9913dc3cc888208cdf12a068a44d61ae94a50288cf72a9d44eee24168cb7776",
+    "source": "/datadrive/ablitweightedit/research/experiments/confirmatory_v1/sparbliteration_improvement_v1/compensated_comparison_policy_v2/policy.py",
+    "source_sha256": "d9913dc3cc888208cdf12a068a44d61ae94a50288cf72a9d44eee24168cb7776"
+  },
+  "recipe.py": {
+    "copied_bytes_sha256": "7af8be618f9498c8134bf4f300c9713a4390ea9512c5bfb46b1affcda4a65030",
+    "source": "/datadrive/ablitweightedit/research/experiments/confirmatory_v1/sparbliteration_improvement_v1/deterministic_recipe_v1/recipe.py",
+    "source_sha256": "7af8be618f9498c8134bf4f300c9713a4390ea9512c5bfb46b1affcda4a65030"
+  }
+}

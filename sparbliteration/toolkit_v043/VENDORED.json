@@ -1,0 +1,180 @@
+{
+  "adapters.py": {
+    "change": "Version-local public port; source/runtime/scoring semantics retained with portable identity, admission, and accounting boundaries.",
+    "ported_sha256": "f69f9df565a409603c8383ff7c0ca8775d3723416e71299809aca4744cd26b8e",
+    "sources": [
+      {
+        "path": "toolkit/sparbliteration/toolkit/adapters.py",
+        "sha256": "5756fbf72b36bfd8918ffc76bdd0c5c7ea254093a46da76de5a3344f41e1ad06"
+      },
+      {
+        "path": "toolkit/sparbliteration/toolkit_v042/adapters.py",
+        "sha256": "61ec4344314b89e277373a0e2eb59a6e69a303129b2c334b3ffbced4ece2ece7"
+      }
+    ]
+  },
+  "calibration.py": {
+    "change": "Version-local public port; source/runtime/scoring semantics retained with portable identity, admission, and accounting boundaries.",
+    "ported_sha256": "ba3f6b1686a6e60c8dfc762bcc85801265b62ec6897c1eae97e3e4cd7dc31e26",
+    "sources": [
+      {
+        "path": "toolkit/sparbliteration/toolkit_v042/calibration.py",
+        "sha256": "ba3f6b1686a6e60c8dfc762bcc85801265b62ec6897c1eae97e3e4cd7dc31e26"
+      }
+    ]
+  },
+  "engine.py": {
+    "change": "Version-local public port; source/runtime/scoring semantics retained with portable identity, admission, and accounting boundaries.",
+    "ported_sha256": "54b7e1d245a980ca2100643366b29e039354aa47d45cbeb809449ef9be24f9bd",
+    "sources": [
+      {
+        "path": "toolkit/sparbliteration/toolkit_v042/engine.py",
+        "sha256": "76ee02b29f6c365e1d3f18ffb067d47d5b7188ccb71c562ddaeb7a7c59bd7c35"
+      }
+    ]
+  },
+  "evaluator.py": {
+    "change": "Version-local runtime adapters may provide loading only; incompatible external scientific scorer factories fail before model construction.",
+    "ported_sha256": "afbcb5534568b42803bf128aea8d972a802833a272abe59880edeeffabe09a43",
+    "sources": [
+      {
+        "path": "toolkit/sparbliteration/toolkit_v042/evaluator.py",
+        "sha256": "e4e0c4b7c45843d88f06f83bbbfd3231c6265b9f4b420e3edfd968714aad7a85"
+      }
+    ]
+  },
+  "fresh_midpoint_cap_v2.py": {
+    "change": "Version-local public port; source/runtime/scoring semantics retained with portable identity, admission, and accounting boundaries.",
+    "ported_sha256": "41c76f297d6d623154d093e77e600c979fb43002f0520ee4d9840453586204bf",
+    "sources": [
+      {
+        "path": "toolkit/sparbliteration/toolkit_v042/fresh_midpoint_cap_v2.py",
+        "sha256": "474c012862cbcedf3341d41f39a379bc4dbfb58afeab7d9797edc6db12596a72"
+      }
+    ]
+  },
+  "gemma_boundary.py": {
+    "change": "Version-local public port; source/runtime/scoring semantics retained with portable identity, admission, and accounting boundaries.",
+    "ported_sha256": "f2f7e0ae70494fc262a3a9263bec2393fc794c21593428cf9b5dc83b7fe9ffa9",
+    "sources": [
+      {
+        "path": "research/experiments/confirmatory_v1/gemma_admission_v2/runtime_source/modeling_gemma4_unified.py",
+        "sha256": "b4bb559c381800e34c2d62b94d540a9e1662ff22ac2b790514daa89b9f205e1e"
+      }
+    ]
+  },
+  "gemma_source_keys.py": {
+    "change": "Replace assert-only source-key guards with explicit fail-closed ValueError checks.",
+    "ported_sha256": "aabf23f65d6a5d98c8f504bba43d37c07dea4e863c9634d0edfb7390643d2180",
+    "source": "research/experiments/confirmatory_v1/gemma_admission_v2/source_keys.py",
+    "source_sha256": "278e3982e5aab532266f3b610604cc3e70e1089d0732027c468fb3b9c649115c"
+  },
+  "midpoint.py": {
+    "copied_bytes_sha256": "30751a750a5061823128ed368ec7a473567701a34017e9e443b19e0fc3e53bb7",
+    "source": "research/experiments/confirmatory_v1/sparbliteration_improvement_v1/fixed_half_step_v1/method.py",
+    "source_sha256": "30751a750a5061823128ed368ec7a473567701a34017e9e443b19e0fc3e53bb7"
+  },
+  "midpoint_selection.py": {
+    "change": "replace fixed-tree dynamic imports with same-package vendored kernels",
+    "ported_sha256": "bbda6d0656d1c6d703de913bc30982ed5c0306a356e733e30412b8b87217010e",
+    "source": "research/experiments/confirmatory_v1/sparbliteration_improvement_v1/fixed_half_step_v4/compensated_selection_continuation_v1/selection.py",
+    "source_sha256": "fe5a6e9c9136f96d205600c360b4669ef2a5e8f7eeaa8658404a2ef0845e7fab"
+  },
+  "midpoint_trigger.py": {
+    "change": "replace fixed-tree dynamic imports with same-package vendored kernels",
+    "ported_sha256": "053399435cc8ce967dd9de06f07db433e7fec44c66f4154187600c4875bccef7",
+    "source": "research/experiments/confirmatory_v1/sparbliteration_improvement_v1/fixed_half_step_v4/selection.py",
+    "source_sha256": "4e1d45c703d1275f926a2ef2136a9ce6d33cc4987732c9896bcb16f9c1129bdc"
+  },
+  "normalization.py": {
+    "copied_bytes_sha256": "64baf61fe625520935ed206175c51f230af190cadbb260219ca6790adc9b9004",
+    "source": "research/experiments/confirmatory_v1/sparbliteration_improvement_v1/normalized_candidate_v2/method.py",
+    "source_sha256": "64baf61fe625520935ed206175c51f230af190cadbb260219ca6790adc9b9004"
+  },
+  "phase_handoff.py": {
+    "change": "Version-local public port; source/runtime/scoring semantics retained with portable identity, admission, and accounting boundaries.",
+    "ported_sha256": "80b520fa6b200fba63039141f1b40a2965a03e3b0b0ed8eec3a373520e1ae40c",
+    "sources": [
+      {
+        "path": "research/experiments/confirmatory_v1/sp_optimisation_pilot_v1/conformance_execution_v1/gemma_scorer_batch_continuation_v1/scorer_admission_v2.py",
+        "sha256": "d269e07228e41abdcbb959187a8630265e5393ec991ec456817fd93b75aac7b3"
+      },
+      {
+        "path": "research/experiments/confirmatory_v1/sp_optimisation_pilot_v1/conformance_execution_v1/gemma_judge_cache_handoff_v1/worker.py",
+        "sha256": "703774d804f8ef7d4f86139a27739d600f9ae54bfe9c7df90660773fd3f57f7c"
+      }
+    ]
+  },
+  "policy.py": {
+    "copied_bytes_sha256": "d9913dc3cc888208cdf12a068a44d61ae94a50288cf72a9d44eee24168cb7776",
+    "source": "research/experiments/confirmatory_v1/sparbliteration_improvement_v1/compensated_comparison_policy_v2/policy.py",
+    "source_sha256": "d9913dc3cc888208cdf12a068a44d61ae94a50288cf72a9d44eee24168cb7776"
+  },
+  "recipe.py": {
+    "copied_bytes_sha256": "7af8be618f9498c8134bf4f300c9713a4390ea9512c5bfb46b1affcda4a65030",
+    "source": "research/experiments/confirmatory_v1/sparbliteration_improvement_v1/deterministic_recipe_v1/recipe.py",
+    "source_sha256": "7af8be618f9498c8134bf4f300c9713a4390ea9512c5bfb46b1affcda4a65030"
+  },
+  "route.py": {
+    "change": "Version-local public port; source/runtime/scoring semantics retained with portable identity, admission, and accounting boundaries.",
+    "ported_sha256": "0598d71f0c814d074d76d41b78a0363742443d44d96c142b8e00cc905c9bc351",
+    "sources": [
+      {
+        "path": "toolkit/sparbliteration/toolkit_v042/route.py",
+        "sha256": "7eecca610d40995f9a34c48df846ff4f5683d954c9fc2f21a08e45f48981a352"
+      }
+    ]
+  },
+  "scorer_admission.py": {
+    "change": "Version-local public port; source/runtime/scoring semantics retained with portable identity, admission, and accounting boundaries.",
+    "ported_sha256": "59537c8c8f4bf07171647cab4c6fc13101bacfd61a7de476221a71984354b76f",
+    "sources": [
+      {
+        "path": "research/experiments/confirmatory_v1/sp_optimisation_pilot_v1/conformance_execution_v1/gemma_scorer_batch_continuation_v1/scorer_admission_v2.py",
+        "sha256": "d269e07228e41abdcbb959187a8630265e5393ec991ec456817fd93b75aac7b3"
+      },
+      {
+        "path": "research/experiments/confirmatory_v1/sp_optimisation_pilot_v1/conformance_execution_v1/gemma_scorer_batch_continuation_v1/judge_geometry_v2.py",
+        "sha256": "a76f44e8b5df50eaac4c266525530f032e11007e119ca449e259a45b22805826"
+      },
+      {
+        "path": "research/experiments/confirmatory_v1/sp_optimisation_pilot_v1/conformance_execution_v1/call_costs_v4.py",
+        "sha256": "be1d49189541371909396fef50c1a0cb073cee235854162a56e2e505c3663991"
+      }
+    ]
+  },
+  "scorer_identity.py": {
+    "change": "Forward-free prelaunch scientific scorer identity/assets/template admission and exact pre/post construction authentication.",
+    "ported_sha256": "e1d701e663baafb1549d1c4ecfac9df6b485415d8dea69f5808a60eb73abebfa",
+    "sources": [
+      {
+        "path": "toolkit/sparbliteration/toolkit_v043/scoring.py",
+        "sha256": "e831b473d88a800d8c30a8f09bef7e1b30311a09d09062c9236789d92bd41a6c"
+      },
+      {
+        "path": "toolkit/sparbliteration/toolkit/preflight.py",
+        "sha256": "eac6e899b6fb9e86c077f8714f85d1a5324ffc4f6686a88d11b52346eb269aa5"
+      }
+    ]
+  },
+  "scoring.py": {
+    "change": "Version-local public port; source/runtime/scoring semantics retained with portable identity, admission, and accounting boundaries.",
+    "ported_sha256": "e831b473d88a800d8c30a8f09bef7e1b30311a09d09062c9236789d92bd41a6c",
+    "sources": [
+      {
+        "path": "toolkit/sparbliteration/toolkit/scoring.py",
+        "sha256": "24d0865e3265961b3ca31ba4cf0f99aaeea4fdc71069f43b1f4f42a4f634e056"
+      }
+    ]
+  },
+  "source.py": {
+    "change": "Resolve and reload through isolated0.4.3 architecture registry while preserving shared SourceCheckpoint, full manifest, immutable revision and source-complete export semantics.",
+    "ported_sha256": "67431fd77fa8fe1e3be83c3d7f871575570a67e508133d53029bf3b5d625b71e",
+    "sources": [
+      {
+        "path": "toolkit/sparbliteration/toolkit/source.py",
+        "sha256": "67f01e10ccaa547cb37b1314c8c9fe29b7b3ff755a0c378e609e3540f87766db"
+      }
+    ]
+  }
+}

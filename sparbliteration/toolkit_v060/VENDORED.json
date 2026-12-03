@@ -1,0 +1,14 @@
+{
+  "change": "Five common finite specifications; add only the pre-existing development midpoint w0_f0.001_a1.5. All eligibility and numerical-runtime policies preserved.",
+  "new_model_runs": 0,
+  "parent": {
+    "path": "/datadrive/ablitweightedit/toolkit/sparbliteration/toolkit_v059/VENDORED.json",
+    "sha256": "871d105185d3dbc67c64dc9a73a50e4ed2655557fc970ff42b5e23711bc93171"
+  },
+  "public_parent": {
+    "path": "/datadrive/ablitweightedit/research/experiments/paper_restart_v2/common_recipe_v1/build_v3.json",
+    "sha256": "fccea6470ee4f1970d120181d73e884de7bee8cbed56a3ce6be94b1914330bc3"
+  },
+  "schema": "sparbliteration-versioned-engine-provenance/v1",
+  "status": "candidate-pending-independent-review"
+}
