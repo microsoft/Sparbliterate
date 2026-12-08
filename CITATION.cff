@@ -1,0 +1,23 @@
+cff-version: 1.2.0
+message: "If you use Sparbliteration in your research, please cite the paper below."
+title: "Sparbliteration"
+type: software
+authors:
+  - family-names: Russinovich
+    given-names: Mark
+repository-code: "https://github.com/microsoft/Sparbliterate"
+license: MIT
+version: "1.0.0"
+preferred-citation:
+  type: article
+  status: preprint
+  url: "https://arxiv.org/abs/2612.10050"
+  identifiers:
+    - type: other
+      value: "arXiv:2612.10050"
+      description: "arXiv identifier"
+  title: "Sparbliteration: Compute-Efficient Refusal Removal Through Sparse Column Editing"
+  authors:
+    - family-names: Russinovich
+      given-names: Mark
+  year: 2026

@@ -1,0 +1,10 @@
+# Tested Python 3.12 environment. Select a PyTorch build appropriate to the host.
+torch==2.13.0
+transformers==5.10.1
+accelerate==1.15.0
+safetensors==0.6.2
+huggingface-hub==1.33.0
+datasets==5.0.1
+peft==0.15.2
+tokenizers==0.22.1
+sentencepiece==0.2.1

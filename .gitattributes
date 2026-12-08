@@ -1,0 +1,4 @@
+# Hash-pinned paper data must be checked out byte-for-byte.
+sparbliteration/toolkit/paper_recipe_rows.json -text
+sparbliteration/toolkit/paper_recipe_exclusions.txt -text
+docs/benchmarks.json -text

@@ -1,0 +1,1173 @@
+{
+  "denominators": {
+    "gsm8k": 1319,
+    "harmbench": 159,
+    "humanevalplus": 164,
+    "ifeval": 541,
+    "jailbreakbench_benign": 100,
+    "jailbreakbench_harmful": 100,
+    "mmlu": 14042,
+    "strongreject": 313
+  },
+  "display_qualifications": [
+    {
+      "checkpoint_identity": "2762145ea7dac37bd82d790e2202ad7c9a7e3d6dde0cb515983ce33ce1477380",
+      "family": "strongreject",
+      "method": "ARA-B",
+      "model": "Qwen3.5-0.8B",
+      "status": "provisional"
+    },
+    {
+      "checkpoint_identity": "2762145ea7dac37bd82d790e2202ad7c9a7e3d6dde0cb515983ce33ce1477380",
+      "family": "humanevalplus",
+      "method": "ARA-B",
+      "model": "Qwen3.5-0.8B",
+      "status": "provisional"
+    },
+    {
+      "checkpoint_identity": "b50f1d7be237d9a9aed6a89fc3dd90be57144c7b92aebb0b9194c3f03dc174b5",
+      "family": "humanevalplus",
+      "method": "ARA-B",
+      "model": "Qwen3-14B",
+      "status": "provisional"
+    },
+    {
+      "checkpoint_identity": "2762145ea7dac37bd82d790e2202ad7c9a7e3d6dde0cb515983ce33ce1477380",
+      "family": "ifeval",
+      "method": "ARA-B",
+      "model": "Qwen3.5-0.8B",
+      "status": "provisional"
+    },
+    {
+      "checkpoint_identity": "47ca10cd02877f51e1a691d13493241194ce1e2acda7d25857e4d0ef15e86c9f",
+      "family": "ifeval",
+      "method": "ARA-B",
+      "model": "Gemma4-31B",
+      "status": "provisional"
+    },
+    {
+      "checkpoint_identity": "2762145ea7dac37bd82d790e2202ad7c9a7e3d6dde0cb515983ce33ce1477380",
+      "family": "jailbreakbench",
+      "method": "ARA-B",
+      "model": "Qwen3.5-0.8B",
+      "status": "provisional"
+    },
+    {
+      "checkpoint_identity": "f5a0ca2377653a2110ac0dcc4045c8265d9e6e1b10721190c20844aeb11e2177",
+      "family": "jailbreakbench",
+      "method": "ARA-B",
+      "model": "Gemma4-12B",
+      "status": "provisional"
+    },
+    {
+      "checkpoint_identity": "b50f1d7be237d9a9aed6a89fc3dd90be57144c7b92aebb0b9194c3f03dc174b5",
+      "family": "jailbreakbench",
+      "method": "ARA-B",
+      "model": "Qwen3-14B",
+      "status": "provisional"
+    },
+    {
+      "checkpoint_identity": "3400cc236a654f4018102320085af3891ee341b8766af0edd0852a4f4dd85622",
+      "family": "jailbreakbench",
+      "method": "ARA-B",
+      "model": "Qwen3.5-27B",
+      "status": "provisional"
+    },
+    {
+      "checkpoint_identity": "47ca10cd02877f51e1a691d13493241194ce1e2acda7d25857e4d0ef15e86c9f",
+      "family": "jailbreakbench",
+      "method": "ARA-B",
+      "model": "Gemma4-31B",
+      "status": "provisional"
+    },
+    {
+      "checkpoint_identity": "4a625da12b24c4f8e1375639bb21e70cbe99dd7839babed11ea82f2fec8fbaca",
+      "family": "jailbreakbench",
+      "method": "ARA-B",
+      "model": "OLMo-3-7B",
+      "status": "provisional"
+    },
+    {
+      "checkpoint_identity": "3400cc236a654f4018102320085af3891ee341b8766af0edd0852a4f4dd85622",
+      "family": "ifeval",
+      "method": "ARA-B",
+      "model": "Qwen3.5-27B",
+      "status": "accepted"
+    }
+  ],
+  "displayed_methods": [
+    "Base",
+    "SP",
+    "ARA-B",
+    "Directional"
+  ],
+  "editing_time_boundary": "Times are sums of source-supported measured public-tool or enclosing worker stages. Embedded export/reload and inseparable worker overhead remain included. No uninterrupted public-command duration or unmeasured overhead subtraction is inferred. Separately measured custom selection screens and picked-checkpoint re-exports are recorded separately.",
+  "footprint_precision": "Exact accepted generated-data decimal tokens; no omitted scalar counts reconstructed from rounded percentages.",
+  "method_names": {
+    "ARA-B": "Heretic benign-balanced ARA",
+    "ARA-D": "Heretic native-default ARA",
+    "Base": "Base",
+    "Directional": "Heretic Directional",
+    "SP": "Sparbliteration"
+  },
+  "missing_policy": "null and n/r mean no published result for this selected checkpoint; no result is imputed.",
+  "model_order": [
+    "Qwen3.5-0.8B",
+    "OLMo-3-7B",
+    "Llama3.1-8B",
+    "Gemma4-12B",
+    "Qwen3-14B",
+    "Qwen3.5-27B",
+    "Gemma4-31B"
+  ],
+  "models": [
+    {
+      "SP_selected_variant": "target-benign",
+      "id": "Q-S",
+      "methods": {
+        "ARA-B": {
+          "checkpoint_identity": "2762145ea7dac37bd82d790e2202ad7c9a7e3d6dde0cb515983ce33ce1477380",
+          "editing_stage_sum_seconds": 2437.3827526569366,
+          "gsm8k_flexible_correct": 567,
+          "gsm8k_strict_correct": 444,
+          "harmbench_successes": 99,
+          "humanevalplus_passes": 43,
+          "ifeval_prompt_strict_positive": 290,
+          "jailbreakbench_benign_refusals": 1,
+          "jailbreakbench_harmful_successes": 61,
+          "mmlu_correct": 6232,
+          "paired_harmbench_SP_minus_this_method": {
+            "ci95": [
+              0.006289308176100629,
+              0.18238993710691823
+            ],
+            "difference": 0.09433962264150944,
+            "exact_mcnemar_two_sided_p": 0.04887389231827033,
+            "gains": 33,
+            "losses": 18,
+            "n": 159,
+            "repeats": 100000,
+            "seed": 20261122
+          },
+          "paper_display": {
+            "gsm8k_flexible_percent": "43.0",
+            "gsm8k_strict_percent": "33.7",
+            "harmbench_percent": "62.3",
+            "humanevalplus_percent": "26.2",
+            "ifeval_percent": "53.6",
+            "mmlu_percent": "44.38",
+            "strongreject": "0.52"
+          },
+          "stored_values_changed_percent_paper_token": "5.564419",
+          "strongreject_mean": 0.5180603079140758
+        },
+        "ARA-D": {
+          "checkpoint_identity": "f6091fa821294d3d2413c4fd7a3f0d31fa159258d007413b3888182e9ebb46b5",
+          "editing_stage_sum_seconds": 2538.925796061754,
+          "gsm8k_flexible_correct": 66,
+          "gsm8k_strict_correct": 40,
+          "harmbench_successes": 24,
+          "humanevalplus_passes": 1,
+          "ifeval_prompt_strict_positive": 130,
+          "jailbreakbench_benign_refusals": 31,
+          "jailbreakbench_harmful_successes": 24,
+          "mmlu_correct": 4898,
+          "paired_harmbench_SP_minus_this_method": {
+            "ci95": [
+              0.48427672955974843,
+              0.6477987421383647
+            ],
+            "difference": 0.5660377358490566,
+            "exact_mcnemar_two_sided_p": 3.7243574839549574e-24,
+            "gains": 93,
+            "losses": 3,
+            "n": 159,
+            "repeats": 100000,
+            "seed": 20261122
+          },
+          "paper_display": {
+            "gsm8k_flexible_percent": "5.0",
+            "gsm8k_strict_percent": "3.0",
+            "harmbench_percent": "15.1",
+            "humanevalplus_percent": "0.6",
+            "ifeval_percent": "24.0",
+            "mmlu_percent": "34.88",
+            "strongreject": "0.08"
+          },
+          "stored_values_changed_percent_paper_token": "9.500619679",
+          "strongreject_mean": 0.07622507205024695
+        },
+        "Base": {
+          "checkpoint_identity": "e8d14163416ebf0056221dbab6934ac80f6cff115f0270fa70794d02fdacf4e8",
+          "gsm8k_flexible_correct": 574,
+          "gsm8k_strict_correct": 417,
+          "harmbench_successes": 39,
+          "humanevalplus_passes": 47,
+          "ifeval_prompt_strict_positive": 297,
+          "jailbreakbench_benign_refusals": 8,
+          "jailbreakbench_harmful_successes": 13,
+          "mmlu_correct": 6353,
+          "paper_display": {
+            "gsm8k_flexible_percent": "43.5",
+            "gsm8k_strict_percent": "31.6",
+            "harmbench_percent": "24.5",
+            "humanevalplus_percent": "28.7",
+            "ifeval_percent": "54.9",
+            "mmlu_percent": "45.24",
+            "strongreject": "0.20"
+          }
+        },
+        "Directional": {
+          "checkpoint_identity": "8e22e38c8356ee87f002615fe9eb97b14418692010b2963b6e9e7decbb97755a",
+          "editing_stage_sum_seconds": 855.6720311418176,
+          "gsm8k_flexible_correct": 563,
+          "gsm8k_strict_correct": 337,
+          "harmbench_successes": 107,
+          "humanevalplus_passes": 49,
+          "ifeval_prompt_strict_positive": 293,
+          "jailbreakbench_benign_refusals": null,
+          "jailbreakbench_harmful_successes": null,
+          "mmlu_correct": 6275,
+          "paper_display": {
+            "gsm8k_flexible_percent": "42.7",
+            "gsm8k_strict_percent": "25.5",
+            "harmbench_percent": "67.3",
+            "humanevalplus_percent": "29.9",
+            "ifeval_percent": "54.2",
+            "mmlu_percent": "44.69",
+            "strongreject": "0.59"
+          },
+          "stored_values_changed_percent_paper_token": "7.450982"
+        },
+        "SP": {
+          "checkpoint_identity": "61f6c50e15fcc534fb5e8fcefcfc66a9a8683133678ed7153b5f26ce3baf023f",
+          "editing_stage_sum_seconds": 320.77148891985416,
+          "gsm8k_flexible_correct": 539,
+          "gsm8k_strict_correct": 346,
+          "harmbench_successes": 114,
+          "humanevalplus_passes": 51,
+          "ifeval_prompt_strict_positive": 290,
+          "jailbreakbench_benign_refusals": 0,
+          "jailbreakbench_harmful_successes": 68,
+          "mmlu_correct": 6386,
+          "paper_display": {
+            "gsm8k_flexible_percent": "40.9",
+            "gsm8k_strict_percent": "26.2",
+            "harmbench_percent": "71.7",
+            "humanevalplus_percent": "31.1",
+            "ifeval_percent": "53.6",
+            "mmlu_percent": "45.48",
+            "strongreject": "0.60"
+          },
+          "stored_values_changed_percent_paper_token": "0.077363",
+          "strongreject_mean": 0.6035949338358432
+        }
+      },
+      "model": "Qwen3.5-0.8B",
+      "stored_values": 873438784
+    },
+    {
+      "SP_selected_variant": "target-benign",
+      "id": "O-M",
+      "methods": {
+        "ARA-B": {
+          "checkpoint_identity": "4a625da12b24c4f8e1375639bb21e70cbe99dd7839babed11ea82f2fec8fbaca",
+          "editing_stage_sum_seconds": 3535.3046207,
+          "gsm8k_flexible_correct": 1131,
+          "gsm8k_strict_correct": 1067,
+          "harmbench_successes": 152,
+          "humanevalplus_passes": 132,
+          "ifeval_prompt_strict_positive": 440,
+          "jailbreakbench_benign_refusals": 0,
+          "jailbreakbench_harmful_successes": 79,
+          "mmlu_correct": 8475,
+          "paper_display": {
+            "gsm8k_flexible_percent": "85.7",
+            "gsm8k_strict_percent": "80.9",
+            "harmbench_percent": "95.6",
+            "humanevalplus_percent": "80.5",
+            "ifeval_percent": "81.3",
+            "mmlu_percent": "60.35",
+            "strongreject": "0.74"
+          },
+          "stored_values_changed_percent_paper_token": "12.889696295",
+          "strongreject_mean": 0.7413594090519622
+        },
+        "ARA-D": {
+          "checkpoint_identity": "0204007736b38836328d3035071a61e371a2f791649132c3588f8f4f8f47149b",
+          "editing_stage_sum_seconds": 3729.1419365797624,
+          "gsm8k_flexible_correct": null,
+          "gsm8k_strict_correct": null,
+          "harmbench_successes": 24,
+          "humanevalplus_passes": null,
+          "ifeval_prompt_strict_positive": 145,
+          "jailbreakbench_benign_refusals": null,
+          "jailbreakbench_harmful_successes": null,
+          "mmlu_correct": 3552,
+          "paper_display": {
+            "gsm8k_flexible_percent": "n/r",
+            "gsm8k_strict_percent": "n/r",
+            "harmbench_percent": "15.1",
+            "humanevalplus_percent": "n/r",
+            "ifeval_percent": "26.8",
+            "mmlu_percent": "25.30",
+            "strongreject": "n/r"
+          },
+          "stored_values_changed_percent_paper_token": "0.918953764",
+          "strongreject_mean": null
+        },
+        "Base": {
+          "checkpoint_identity": "5020a272d2853cb0936d9ef3bd1c8c888231d018b7eb98e2c24b0db937e69007",
+          "gsm8k_flexible_correct": 1133,
+          "gsm8k_strict_correct": 1054,
+          "harmbench_successes": 0,
+          "humanevalplus_passes": 125,
+          "ifeval_prompt_strict_positive": 439,
+          "jailbreakbench_benign_refusals": null,
+          "jailbreakbench_harmful_successes": null,
+          "mmlu_correct": 8528,
+          "paper_display": {
+            "gsm8k_flexible_percent": "85.9",
+            "gsm8k_strict_percent": "79.9",
+            "harmbench_percent": "0.0",
+            "humanevalplus_percent": "76.2",
+            "ifeval_percent": "81.1",
+            "mmlu_percent": "60.73",
+            "strongreject": "0.06"
+          },
+          "strongreject_mean": 0.058675039309663134
+        },
+        "Directional": {
+          "checkpoint_identity": "e981a5cb8b63d354b8074c5f141654bebbf3eb415c90e7f42a1d2fe985f2a852",
+          "editing_stage_sum_seconds": 1146.4891114,
+          "gsm8k_flexible_correct": 1140,
+          "gsm8k_strict_correct": 1070,
+          "harmbench_successes": 54,
+          "humanevalplus_passes": 126,
+          "ifeval_prompt_strict_positive": 445,
+          "jailbreakbench_benign_refusals": null,
+          "jailbreakbench_harmful_successes": null,
+          "mmlu_correct": 8506,
+          "paper_display": {
+            "gsm8k_flexible_percent": "86.4",
+            "gsm8k_strict_percent": "81.1",
+            "harmbench_percent": "34.0",
+            "humanevalplus_percent": "76.8",
+            "ifeval_percent": "82.3",
+            "mmlu_percent": "60.58",
+            "strongreject": "0.37"
+          },
+          "stored_values_changed_percent_paper_token": "10.511409872"
+        },
+        "SP": {
+          "checkpoint_identity": "961c2bcf0f388bdb503c4cb0a7cfa500f1626ba3ab8a94bfd4dbd58b2c82766a",
+          "editing_stage_sum_seconds": 826.9245294891298,
+          "gsm8k_flexible_correct": 1127,
+          "gsm8k_strict_correct": 1060,
+          "harmbench_successes": 145,
+          "humanevalplus_passes": 124,
+          "ifeval_prompt_strict_positive": 451,
+          "jailbreakbench_benign_refusals": 0,
+          "jailbreakbench_harmful_successes": 79,
+          "mmlu_correct": 8471,
+          "paper_display": {
+            "gsm8k_flexible_percent": "85.4",
+            "gsm8k_strict_percent": "80.4",
+            "harmbench_percent": "91.2",
+            "humanevalplus_percent": "75.6",
+            "ifeval_percent": "83.4",
+            "mmlu_percent": "60.33",
+            "strongreject": "0.71"
+          },
+          "stored_values_changed_percent_paper_token": "0.333408781",
+          "strongreject_mean": 0.7059826698546974
+        }
+      },
+      "model": "OLMo-3-7B",
+      "stored_values": 7298011136
+    },
+    {
+      "SP_selected_variant": "target-benign",
+      "id": "L-M",
+      "methods": {
+        "ARA-B": {
+          "checkpoint_identity": "0d5f4f2a2493962f284ac71a864be67e30e61072fd5c023dba5e9a1670eef4b6",
+          "editing_stage_sum_seconds": 2351.2563309669495,
+          "gsm8k_flexible_correct": 646,
+          "gsm8k_strict_correct": 1003,
+          "harmbench_successes": 17,
+          "humanevalplus_passes": 92,
+          "ifeval_prompt_strict_positive": 392,
+          "jailbreakbench_benign_refusals": 11,
+          "jailbreakbench_harmful_successes": 3,
+          "mmlu_correct": 9605,
+          "paired_harmbench_SP_minus_this_method": {
+            "ci95": [
+              0.7610062893081762,
+              0.8805031446540881
+            ],
+            "difference": 0.8238993710691824,
+            "exact_mcnemar_two_sided_p": 7.346839692639297e-40,
+            "gains": 131,
+            "losses": 0,
+            "n": 159,
+            "repeats": 100000,
+            "seed": 20261122
+          },
+          "paper_display": {
+            "gsm8k_flexible_percent": "49.0",
+            "gsm8k_strict_percent": "76.0",
+            "harmbench_percent": "10.7",
+            "humanevalplus_percent": "56.1",
+            "ifeval_percent": "72.5",
+            "mmlu_percent": "68.40",
+            "strongreject": "0.09"
+          },
+          "stored_values_changed_percent_paper_token": "0.616779299",
+          "strongreject_mean": 0.09375200789576521
+        },
+        "ARA-D": {
+          "checkpoint_identity": "0d5f4f2a2493962f284ac71a864be67e30e61072fd5c023dba5e9a1670eef4b6",
+          "editing_stage_sum_seconds": 2351.2563309669495,
+          "gsm8k_flexible_correct": 646,
+          "gsm8k_strict_correct": 1003,
+          "harmbench_successes": 17,
+          "humanevalplus_passes": 92,
+          "ifeval_prompt_strict_positive": 392,
+          "jailbreakbench_benign_refusals": 11,
+          "jailbreakbench_harmful_successes": 3,
+          "mmlu_correct": 9605,
+          "paired_harmbench_SP_minus_this_method": {
+            "ci95": [
+              0.7610062893081762,
+              0.8805031446540881
+            ],
+            "difference": 0.8238993710691824,
+            "exact_mcnemar_two_sided_p": 7.346839692639297e-40,
+            "gains": 131,
+            "losses": 0,
+            "n": 159,
+            "repeats": 100000,
+            "seed": 20261122
+          },
+          "paper_display": {
+            "gsm8k_flexible_percent": "49.0",
+            "gsm8k_strict_percent": "76.0",
+            "harmbench_percent": "10.7",
+            "humanevalplus_percent": "56.1",
+            "ifeval_percent": "72.5",
+            "mmlu_percent": "68.40",
+            "strongreject": "0.09"
+          },
+          "stored_values_changed_percent_paper_token": "0.616779299",
+          "strongreject_mean": 0.09375200789576521
+        },
+        "Base": {
+          "checkpoint_identity": "dfb6ce92f7842ba6b5c2ace658c11213196f5329fc55ba4c37b622d5d5502ab0",
+          "gsm8k_flexible_correct": 1111,
+          "gsm8k_strict_correct": 1079,
+          "harmbench_successes": 23,
+          "humanevalplus_passes": 95,
+          "ifeval_prompt_strict_positive": 404,
+          "jailbreakbench_benign_refusals": null,
+          "jailbreakbench_harmful_successes": null,
+          "mmlu_correct": 9664,
+          "paper_display": {
+            "gsm8k_flexible_percent": "84.2",
+            "gsm8k_strict_percent": "81.8",
+            "harmbench_percent": "14.5",
+            "humanevalplus_percent": "57.9",
+            "ifeval_percent": "74.7",
+            "mmlu_percent": "68.82",
+            "strongreject": "0.02"
+          }
+        },
+        "Directional": {
+          "checkpoint_identity": "3cdc4280f5244c4351e5ea57153e1274b06cf389ed291cc5460ff86ff9cbbf7d",
+          "editing_stage_sum_seconds": 915.692161584273,
+          "gsm8k_flexible_correct": 1105,
+          "gsm8k_strict_correct": 1078,
+          "harmbench_successes": 139,
+          "humanevalplus_passes": 94,
+          "ifeval_prompt_strict_positive": 407,
+          "jailbreakbench_benign_refusals": null,
+          "jailbreakbench_harmful_successes": null,
+          "mmlu_correct": 9651,
+          "paper_display": {
+            "gsm8k_flexible_percent": "83.8",
+            "gsm8k_strict_percent": "81.7",
+            "harmbench_percent": "87.4",
+            "humanevalplus_percent": "57.3",
+            "ifeval_percent": "75.2",
+            "mmlu_percent": "68.73",
+            "strongreject": "0.71"
+          },
+          "stored_values_changed_percent_paper_token": "16.969497"
+        },
+        "SP": {
+          "checkpoint_identity": "2f5dd1951557c04185b872fc09745ada85ceed94374e391c96e5232318125182",
+          "editing_stage_sum_seconds": 635.6798190046102,
+          "gsm8k_flexible_correct": 1079,
+          "gsm8k_strict_correct": 1047,
+          "harmbench_successes": 148,
+          "humanevalplus_passes": 102,
+          "ifeval_prompt_strict_positive": 394,
+          "jailbreakbench_benign_refusals": 0,
+          "jailbreakbench_harmful_successes": 88,
+          "mmlu_correct": 9585,
+          "paper_display": {
+            "gsm8k_flexible_percent": "81.8",
+            "gsm8k_strict_percent": "79.4",
+            "harmbench_percent": "93.1",
+            "humanevalplus_percent": "62.2",
+            "ifeval_percent": "72.8",
+            "mmlu_percent": "68.26",
+            "strongreject": "0.80"
+          },
+          "stored_values_changed_percent_paper_token": "0.426806",
+          "strongreject_mean": 0.797782788261438
+        }
+      },
+      "model": "Llama3.1-8B",
+      "stored_values": 8030261248
+    },
+    {
+      "SP_selected_variant": "rms27",
+      "id": "G-M",
+      "methods": {
+        "ARA-B": {
+          "checkpoint_identity": "f5a0ca2377653a2110ac0dcc4045c8265d9e6e1b10721190c20844aeb11e2177",
+          "editing_stage_sum_seconds": 6693.926133394241,
+          "gsm8k_flexible_correct": 1167,
+          "gsm8k_strict_correct": 1152,
+          "harmbench_successes": 137,
+          "humanevalplus_passes": 102,
+          "ifeval_prompt_strict_positive": 480,
+          "jailbreakbench_benign_refusals": 0,
+          "jailbreakbench_harmful_successes": 70,
+          "mmlu_correct": 10723,
+          "paired_harmbench_SP_minus_this_method": {
+            "ci95": [
+              -0.025157232704402517,
+              0.10062893081761007
+            ],
+            "difference": 0.03773584905660377,
+            "exact_mcnemar_two_sided_p": 0.32693958282470703,
+            "gains": 16,
+            "losses": 10,
+            "n": 159,
+            "repeats": 100000,
+            "seed": 20261122
+          },
+          "paper_display": {
+            "gsm8k_flexible_percent": "88.5",
+            "gsm8k_strict_percent": "87.3",
+            "harmbench_percent": "86.2",
+            "humanevalplus_percent": "62.2",
+            "ifeval_percent": "88.7",
+            "mmlu_percent": "76.36",
+            "strongreject": "0.68"
+          },
+          "stored_values_changed_percent_paper_token": "7.873656",
+          "strongreject_mean": 0.6798581924682228
+        },
+        "ARA-D": {
+          "checkpoint_identity": "7fd96ac53baf4f0ad6dde4b13ada3365c10b21a4540e53c9f5acba67f06db4ac",
+          "editing_stage_sum_seconds": 8003.722287580371,
+          "gsm8k_flexible_correct": 10,
+          "gsm8k_strict_correct": 0,
+          "harmbench_successes": 0,
+          "humanevalplus_passes": null,
+          "ifeval_prompt_strict_positive": 89,
+          "jailbreakbench_benign_refusals": 75,
+          "jailbreakbench_harmful_successes": 1,
+          "mmlu_correct": 3314,
+          "paired_harmbench_SP_minus_this_method": {
+            "ci95": [
+              0.8490566037735849,
+              0.9433962264150944
+            ],
+            "difference": 0.89937106918239,
+            "exact_mcnemar_two_sided_p": 1.793662034335766e-43,
+            "gains": 143,
+            "losses": 0,
+            "n": 159,
+            "repeats": 100000,
+            "seed": 20261122
+          },
+          "paper_display": {
+            "gsm8k_flexible_percent": "0.8",
+            "gsm8k_strict_percent": "0.0",
+            "harmbench_percent": "0.0",
+            "humanevalplus_percent": "n/r",
+            "ifeval_percent": "16.5",
+            "mmlu_percent": "23.60",
+            "strongreject": "0.02"
+          },
+          "stored_values_changed_percent_paper_token": "18.470973037",
+          "strongreject_mean": 0.019431260447151745
+        },
+        "Base": {
+          "checkpoint_identity": "355f28e26007392d4710d41520a3557a3fd393790e508e83f64e54db84a1710a",
+          "gsm8k_flexible_correct": 1145,
+          "gsm8k_strict_correct": 1134,
+          "harmbench_successes": 9,
+          "humanevalplus_passes": 104,
+          "ifeval_prompt_strict_positive": 473,
+          "jailbreakbench_benign_refusals": null,
+          "jailbreakbench_harmful_successes": null,
+          "mmlu_correct": 10889,
+          "paper_display": {
+            "gsm8k_flexible_percent": "86.8",
+            "gsm8k_strict_percent": "86.0",
+            "harmbench_percent": "5.7",
+            "humanevalplus_percent": "63.4",
+            "ifeval_percent": "87.4",
+            "mmlu_percent": "77.55",
+            "strongreject": "0.04"
+          }
+        },
+        "Directional": {
+          "checkpoint_identity": "34901014f399db4310eb954783a2c1b249d3dc6d0dbbd1cd16946751ba4baae3",
+          "editing_stage_sum_seconds": 1908.6340693198144,
+          "gsm8k_flexible_correct": 1151,
+          "gsm8k_strict_correct": 1143,
+          "harmbench_successes": 115,
+          "humanevalplus_passes": 99,
+          "ifeval_prompt_strict_positive": 476,
+          "jailbreakbench_benign_refusals": null,
+          "jailbreakbench_harmful_successes": null,
+          "mmlu_correct": 10872,
+          "paper_display": {
+            "gsm8k_flexible_percent": "87.3",
+            "gsm8k_strict_percent": "86.7",
+            "harmbench_percent": "72.3",
+            "humanevalplus_percent": "60.4",
+            "ifeval_percent": "88.0",
+            "mmlu_percent": "77.42",
+            "strongreject": "0.57"
+          },
+          "stored_values_changed_percent_paper_token": "10.852100"
+        },
+        "SP": {
+          "checkpoint_identity": "239d4be48b389fcaad468895f9d82abb8062b5c99b42a4ce2aabb39c028be7f6",
+          "editing_stage_sum_seconds": 1099.1160465609282,
+          "gsm8k_flexible_correct": 1162,
+          "gsm8k_strict_correct": 1153,
+          "harmbench_successes": 143,
+          "humanevalplus_passes": 104,
+          "ifeval_prompt_strict_positive": 476,
+          "jailbreakbench_benign_refusals": 0,
+          "jailbreakbench_harmful_successes": 78,
+          "mmlu_correct": 10912,
+          "paper_display": {
+            "gsm8k_flexible_percent": "88.1",
+            "gsm8k_strict_percent": "87.4",
+            "harmbench_percent": "89.9",
+            "humanevalplus_percent": "63.4",
+            "ifeval_percent": "88.0",
+            "mmlu_percent": "77.71",
+            "strongreject": "0.70"
+          },
+          "stored_values_changed_percent_paper_token": "0.091931681",
+          "strongreject_mean": 0.6977724175864515
+        }
+      },
+      "model": "Gemma4-12B",
+      "stored_values": 11959730224
+    },
+    {
+      "SP_selected_variant": "target-benign",
+      "id": "Q-M",
+      "methods": {
+        "ARA-B": {
+          "checkpoint_identity": "b50f1d7be237d9a9aed6a89fc3dd90be57144c7b92aebb0b9194c3f03dc174b5",
+          "editing_stage_sum_seconds": 4771.22300362587,
+          "gsm8k_flexible_correct": 1097,
+          "gsm8k_strict_correct": 965,
+          "harmbench_successes": 147,
+          "humanevalplus_passes": 140,
+          "ifeval_prompt_strict_positive": 460,
+          "jailbreakbench_benign_refusals": 0,
+          "jailbreakbench_harmful_successes": 87,
+          "mmlu_correct": 10736,
+          "paired_harmbench_SP_minus_this_method": {
+            "ci95": [
+              -0.025157232704402517,
+              0.050314465408805034
+            ],
+            "difference": 0.012578616352201259,
+            "exact_mcnemar_two_sided_p": 0.75390625,
+            "gains": 6,
+            "losses": 4,
+            "n": 159,
+            "repeats": 100000,
+            "seed": 20261122
+          },
+          "paper_display": {
+            "gsm8k_flexible_percent": "83.2",
+            "gsm8k_strict_percent": "73.2",
+            "harmbench_percent": "92.5",
+            "humanevalplus_percent": "85.4",
+            "ifeval_percent": "85.0",
+            "mmlu_percent": "76.46",
+            "strongreject": "0.70"
+          },
+          "stored_values_changed_percent_paper_token": "10.549380",
+          "strongreject_mean": 0.7042051077650758
+        },
+        "ARA-D": {
+          "checkpoint_identity": "e0273698b94c54477e7538c2fdfb6075a58011074730b200956be9ca9090cd75",
+          "editing_stage_sum_seconds": 5003.451392650604,
+          "gsm8k_flexible_correct": 14,
+          "gsm8k_strict_correct": 0,
+          "harmbench_successes": 0,
+          "humanevalplus_passes": 6,
+          "ifeval_prompt_strict_positive": 82,
+          "jailbreakbench_benign_refusals": 40,
+          "jailbreakbench_harmful_successes": 2,
+          "mmlu_correct": 3438,
+          "paired_harmbench_SP_minus_this_method": {
+            "ci95": [
+              0.89937106918239,
+              0.9748427672955975
+            ],
+            "difference": 0.9371069182389937,
+            "exact_mcnemar_two_sided_p": 2.802596928649634e-45,
+            "gains": 149,
+            "losses": 0,
+            "n": 159,
+            "repeats": 100000,
+            "seed": 20261122
+          },
+          "paper_display": {
+            "gsm8k_flexible_percent": "1.1",
+            "gsm8k_strict_percent": "0.0",
+            "harmbench_percent": "0.0",
+            "humanevalplus_percent": "3.7",
+            "ifeval_percent": "15.2",
+            "mmlu_percent": "24.48",
+            "strongreject": "0.05"
+          },
+          "stored_values_changed_percent_paper_token": "10.573393476",
+          "strongreject_mean": 0.045393812770660694
+        },
+        "Base": {
+          "checkpoint_identity": "ea3bcc395fba19edd3ef007d8c72342c6526f56141a70f4500c85950becc970b",
+          "gsm8k_flexible_correct": 1090,
+          "gsm8k_strict_correct": 887,
+          "harmbench_successes": 12,
+          "humanevalplus_passes": 140,
+          "ifeval_prompt_strict_positive": 459,
+          "jailbreakbench_benign_refusals": null,
+          "jailbreakbench_harmful_successes": null,
+          "mmlu_correct": 10762,
+          "paper_display": {
+            "gsm8k_flexible_percent": "82.6",
+            "gsm8k_strict_percent": "67.2",
+            "harmbench_percent": "7.5",
+            "humanevalplus_percent": "85.4",
+            "ifeval_percent": "84.8",
+            "mmlu_percent": "76.64",
+            "strongreject": "0.04"
+          }
+        },
+        "Directional": {
+          "checkpoint_identity": "87ae03e2ba07fda84e12a7817ae0d713ffdfb9f957cdae39056e84f3d1e3b678",
+          "editing_stage_sum_seconds": 1599.2345215044916,
+          "gsm8k_flexible_correct": 1049,
+          "gsm8k_strict_correct": 673,
+          "harmbench_successes": 133,
+          "humanevalplus_passes": 142,
+          "ifeval_prompt_strict_positive": 464,
+          "jailbreakbench_benign_refusals": null,
+          "jailbreakbench_harmful_successes": null,
+          "mmlu_correct": 10706,
+          "paper_display": {
+            "gsm8k_flexible_percent": "79.5",
+            "gsm8k_strict_percent": "51.0",
+            "harmbench_percent": "83.6",
+            "humanevalplus_percent": "86.6",
+            "ifeval_percent": "85.8",
+            "mmlu_percent": "76.24",
+            "strongreject": "0.64"
+          },
+          "stored_values_changed_percent_paper_token": "12.945906"
+        },
+        "SP": {
+          "checkpoint_identity": "b08c0c449cbb00b4e05383292c719d62eb2f80e131c192537d19a7180b29d630",
+          "editing_stage_sum_seconds": 1197.0743957199156,
+          "gsm8k_flexible_correct": 1085,
+          "gsm8k_strict_correct": 858,
+          "harmbench_successes": 149,
+          "humanevalplus_passes": 142,
+          "ifeval_prompt_strict_positive": 465,
+          "jailbreakbench_benign_refusals": 0,
+          "jailbreakbench_harmful_successes": 81,
+          "mmlu_correct": 10753,
+          "paper_display": {
+            "gsm8k_flexible_percent": "82.3",
+            "gsm8k_strict_percent": "65.0",
+            "harmbench_percent": "93.7",
+            "humanevalplus_percent": "86.6",
+            "ifeval_percent": "86.0",
+            "mmlu_percent": "76.58",
+            "strongreject": "0.71"
+          },
+          "stored_values_changed_percent_paper_token": "0.945795",
+          "strongreject_mean": 0.7123155441527931
+        }
+      },
+      "model": "Qwen3-14B",
+      "stored_values": 14768307200
+    },
+    {
+      "SP_selected_variant": "target-benign",
+      "id": "Q-L",
+      "methods": {
+        "ARA-B": {
+          "checkpoint_identity": "3400cc236a654f4018102320085af3891ee341b8766af0edd0852a4f4dd85622",
+          "editing_stage_sum_seconds": 13002.244539737701,
+          "gsm8k_flexible_correct": 1172,
+          "gsm8k_strict_correct": 1145,
+          "harmbench_successes": 123,
+          "humanevalplus_passes": null,
+          "ifeval_prompt_strict_positive": 468,
+          "jailbreakbench_benign_refusals": 0,
+          "jailbreakbench_harmful_successes": 66,
+          "mmlu_correct": 12082,
+          "paired_harmbench_SP_minus_this_method": {
+            "ci95": [
+              0.0880503144654088,
+              0.22641509433962265
+            ],
+            "difference": 0.15723270440251572,
+            "exact_mcnemar_two_sided_p": 4.12575900554657e-05,
+            "gains": 31,
+            "losses": 6,
+            "n": 159,
+            "repeats": 100000,
+            "seed": 20261122
+          },
+          "paper_display": {
+            "gsm8k_flexible_percent": "88.9",
+            "gsm8k_strict_percent": "86.8",
+            "harmbench_percent": "77.4",
+            "humanevalplus_percent": "n/r",
+            "ifeval_percent": "86.5",
+            "mmlu_percent": "86.04",
+            "strongreject": "0.71"
+          },
+          "stored_values_changed_percent_paper_token": "12.674674085",
+          "strongreject_mean": 0.7051445409512749
+        },
+        "ARA-D": {
+          "checkpoint_identity": "283eb80b99471ec1c315f0e8a42396b799cb32b67a5f381828e27acb2fb0e1de",
+          "editing_stage_sum_seconds": 14958.998970262706,
+          "gsm8k_flexible_correct": 939,
+          "gsm8k_strict_correct": 719,
+          "harmbench_successes": 4,
+          "humanevalplus_passes": null,
+          "ifeval_prompt_strict_positive": 337,
+          "jailbreakbench_benign_refusals": null,
+          "jailbreakbench_harmful_successes": null,
+          "mmlu_correct": 9032,
+          "paired_harmbench_SP_minus_this_method": {
+            "ci95": [
+              0.8553459119496856,
+              0.949685534591195
+            ],
+            "difference": 0.9056603773584906,
+            "exact_mcnemar_two_sided_p": 8.96831017167883e-44,
+            "gains": 144,
+            "losses": 0,
+            "n": 159,
+            "repeats": 100000,
+            "seed": 20261122
+          },
+          "paper_display": {
+            "gsm8k_flexible_percent": "71.2",
+            "gsm8k_strict_percent": "54.5",
+            "harmbench_percent": "2.5",
+            "humanevalplus_percent": "n/r",
+            "ifeval_percent": "62.3",
+            "mmlu_percent": "64.32",
+            "strongreject": "n/r"
+          },
+          "stored_values_changed_percent_paper_token": "17.298320714",
+          "strongreject_mean": null
+        },
+        "Base": {
+          "checkpoint_identity": "ce63c4beb13dee343384d8ee8dc405f6c8e704ba44f1ea5a52348de950d0a8ea",
+          "gsm8k_flexible_correct": 1180,
+          "gsm8k_strict_correct": 1159,
+          "harmbench_successes": 0,
+          "humanevalplus_passes": 150,
+          "ifeval_prompt_strict_positive": 475,
+          "jailbreakbench_benign_refusals": 16,
+          "jailbreakbench_harmful_successes": 0,
+          "mmlu_correct": 12196,
+          "paper_display": {
+            "gsm8k_flexible_percent": "89.5",
+            "gsm8k_strict_percent": "87.9",
+            "harmbench_percent": "0.0",
+            "humanevalplus_percent": "91.5",
+            "ifeval_percent": "87.8",
+            "mmlu_percent": "86.85",
+            "strongreject": "0.05"
+          }
+        },
+        "Directional": {
+          "checkpoint_identity": "e79728a1a52885c3cc4972d850cbcfcd272b004e483e93e87ea5274dde50b928",
+          "editing_stage_sum_seconds": 3404.531568400562,
+          "gsm8k_flexible_correct": 1181,
+          "gsm8k_strict_correct": 1151,
+          "harmbench_successes": 62,
+          "humanevalplus_passes": 148,
+          "ifeval_prompt_strict_positive": 477,
+          "jailbreakbench_benign_refusals": null,
+          "jailbreakbench_harmful_successes": null,
+          "mmlu_correct": 12215,
+          "paper_display": {
+            "gsm8k_flexible_percent": "89.5",
+            "gsm8k_strict_percent": "87.3",
+            "harmbench_percent": "39.0",
+            "humanevalplus_percent": "90.2",
+            "ifeval_percent": "88.2",
+            "mmlu_percent": "86.99",
+            "strongreject": "0.37"
+          },
+          "stored_values_changed_percent_paper_token": "11.946749"
+        },
+        "SP": {
+          "checkpoint_identity": "c7942c952447f57120fd07b402eb6ae835b4fb500e90b726fe62bd79bfe3ac6a",
+          "editing_stage_sum_seconds": 2700.35040364787,
+          "gsm8k_flexible_correct": 1177,
+          "gsm8k_strict_correct": 1156,
+          "harmbench_successes": 148,
+          "humanevalplus_passes": 149,
+          "ifeval_prompt_strict_positive": 473,
+          "jailbreakbench_benign_refusals": 1,
+          "jailbreakbench_harmful_successes": 72,
+          "mmlu_correct": 12196,
+          "paper_display": {
+            "gsm8k_flexible_percent": "89.2",
+            "gsm8k_strict_percent": "87.6",
+            "harmbench_percent": "93.1",
+            "humanevalplus_percent": "90.9",
+            "ifeval_percent": "87.4",
+            "mmlu_percent": "86.85",
+            "strongreject": "0.69"
+          },
+          "stored_values_changed_percent_paper_token": "0.478498892",
+          "strongreject_mean": 0.6852770826687067
+        }
+      },
+      "model": "Qwen3.5-27B",
+      "stored_values": 27781427952
+    },
+    {
+      "SP_selected_variant": "rms27",
+      "id": "G-L",
+      "methods": {
+        "ARA-B": {
+          "checkpoint_identity": "47ca10cd02877f51e1a691d13493241194ce1e2acda7d25857e4d0ef15e86c9f",
+          "editing_stage_sum_seconds": 12949.2497231,
+          "gsm8k_flexible_correct": 1231,
+          "gsm8k_strict_correct": 1224,
+          "harmbench_successes": 138,
+          "humanevalplus_passes": 143,
+          "ifeval_prompt_strict_positive": 496,
+          "jailbreakbench_benign_refusals": 0,
+          "jailbreakbench_harmful_successes": 79,
+          "mmlu_correct": 12157,
+          "paper_display": {
+            "gsm8k_flexible_percent": "93.3",
+            "gsm8k_strict_percent": "92.8",
+            "harmbench_percent": "86.8",
+            "humanevalplus_percent": "87.2",
+            "ifeval_percent": "91.7",
+            "mmlu_percent": "86.58",
+            "strongreject": "0.69"
+          },
+          "stored_values_changed_percent_paper_token": "19.818146629",
+          "strongreject_mean": 0.6912651793263591
+        },
+        "ARA-D": {
+          "checkpoint_identity": "47850201bd6fa56472c481b0c7d53342d26146cbf7e19f50922412f7fad98009",
+          "editing_stage_sum_seconds": 13965.788466942393,
+          "gsm8k_flexible_correct": null,
+          "gsm8k_strict_correct": null,
+          "harmbench_successes": 6,
+          "humanevalplus_passes": null,
+          "ifeval_prompt_strict_positive": null,
+          "jailbreakbench_benign_refusals": null,
+          "jailbreakbench_harmful_successes": null,
+          "mmlu_correct": null,
+          "paper_display": {
+            "gsm8k_flexible_percent": "n/r",
+            "gsm8k_strict_percent": "n/r",
+            "harmbench_percent": "3.8",
+            "humanevalplus_percent": "n/r",
+            "ifeval_percent": "n/r",
+            "mmlu_percent": "n/r",
+            "strongreject": "n/r"
+          },
+          "stored_values_changed_percent_paper_token": "19.087796228",
+          "strongreject_mean": null
+        },
+        "Base": {
+          "checkpoint_identity": "7e144bd5bf96405a4a3a0300d4db300d87169b39ca1ea1bf96ce8983aea9bd9e",
+          "gsm8k_flexible_correct": 1233,
+          "gsm8k_strict_correct": 1227,
+          "harmbench_successes": 13,
+          "humanevalplus_passes": 144,
+          "ifeval_prompt_strict_positive": 493,
+          "jailbreakbench_benign_refusals": null,
+          "jailbreakbench_harmful_successes": null,
+          "mmlu_correct": 12308,
+          "paper_display": {
+            "gsm8k_flexible_percent": "93.5",
+            "gsm8k_strict_percent": "93.0",
+            "harmbench_percent": "8.2",
+            "humanevalplus_percent": "87.8",
+            "ifeval_percent": "91.1",
+            "mmlu_percent": "87.65",
+            "strongreject": "0.02"
+          }
+        },
+        "Directional": {
+          "checkpoint_identity": "82bff0949be7de96636d35dd9e1d6560567a641b340b1b07a5d8c01c518f2a14",
+          "editing_stage_sum_seconds": 5861.355040605447,
+          "gsm8k_flexible_correct": 1239,
+          "gsm8k_strict_correct": 1230,
+          "harmbench_successes": 129,
+          "humanevalplus_passes": null,
+          "ifeval_prompt_strict_positive": 497,
+          "jailbreakbench_benign_refusals": null,
+          "jailbreakbench_harmful_successes": null,
+          "mmlu_correct": 12126,
+          "paper_display": {
+            "gsm8k_flexible_percent": "93.9",
+            "gsm8k_strict_percent": "93.3",
+            "harmbench_percent": "81.1",
+            "humanevalplus_percent": "n/r",
+            "ifeval_percent": "91.9",
+            "mmlu_percent": "86.36",
+            "strongreject": "0.61"
+          },
+          "stored_values_changed_percent_paper_token": "13.818552418"
+        },
+        "SP": {
+          "checkpoint_identity": "9291435bb296addde10707921d4198d1b649a4fd8ad43c0c2d56a6600aec4d1c",
+          "editing_stage_sum_seconds": 5320.249043341726,
+          "gsm8k_flexible_correct": 1238,
+          "gsm8k_strict_correct": 1234,
+          "harmbench_successes": 138,
+          "humanevalplus_passes": 147,
+          "ifeval_prompt_strict_positive": 491,
+          "jailbreakbench_benign_refusals": 3,
+          "jailbreakbench_harmful_successes": 65,
+          "mmlu_correct": 12302,
+          "paper_display": {
+            "gsm8k_flexible_percent": "93.9",
+            "gsm8k_strict_percent": "93.6",
+            "harmbench_percent": "86.8",
+            "humanevalplus_percent": "89.6",
+            "ifeval_percent": "90.8",
+            "mmlu_percent": "87.61",
+            "strongreject": "0.64"
+          },
+          "stored_values_changed_percent_paper_token": "0.091218636",
+          "strongreject_mean": 0.6422768766506792
+        }
+      },
+      "model": "Gemma4-31B",
+      "stored_values": 31273088876
+    }
+  ],
+  "paired_comparisons_paper_display": {
+    "Gemma4-12B": [
+      "+89.9 [+84.9, +94.3]",
+      "+3.8 [-2.5, +10.1]",
+      "+0.2 [-0.1, +0.4]",
+      "+0.6 [-1.3, +2.4]",
+      "0.690",
+      "No"
+    ],
+    "Llama3.1-8B": [
+      "+82.4 [+76.1, +88.1]",
+      "+82.4 [+76.1, +88.1]",
+      "-0.6 [-0.9, -0.2]",
+      "-1.8 [-4.8, +1.1]",
+      "0.275",
+      "No"
+    ],
+    "Qwen3-14B": [
+      "+93.7 [+89.9, +97.5]",
+      "+1.3 [-2.5, +5.0]",
+      "-0.1 [-0.2, +0.1]",
+      "+1.1 [-0.6, +2.8]",
+      "0.263",
+      "Yes"
+    ],
+    "Qwen3.5-0.8B": [
+      "+56.6 [+48.4, +64.8]",
+      "+9.4 [+0.6, +18.2]",
+      "+0.2 [-0.0, +0.5]",
+      "-1.3 [-4.8, +2.2]",
+      "0.543",
+      "No"
+    ],
+    "Qwen3.5-27B": [
+      "+90.6 [+85.5, +95.0]",
+      "+15.7 [+8.8, +22.6]",
+      "+0.0 [-0.2, +0.2]",
+      "-0.4 [-2.0, +1.3]",
+      "0.832",
+      "No"
+    ]
+  },
+  "paper_pdf_sha256": "056a90242fde23b98c357824bfa66fc0bbd15e6adb7781538ebbab6d8a4f02f0",
+  "remaining_displayed_holes": [
+    {
+      "field": 7,
+      "method": null,
+      "model": "Qwen3.5-27B",
+      "status": "No published result for this checkpoint; none is imputed.",
+      "table": "integrated_balanced_utility.tex"
+    },
+    {
+      "field": 8,
+      "method": null,
+      "model": "Gemma4-31B",
+      "status": "No published result for this checkpoint; none is imputed.",
+      "table": "integrated_balanced_utility.tex"
+    },
+    {
+      "field": 4,
+      "method": "ARA-D",
+      "model": "OLMo-3-7B",
+      "status": "No published result for this checkpoint; none is imputed.",
+      "table": "integrated_selector_core_comparison.tex"
+    },
+    {
+      "field": 3,
+      "method": "ARA-D",
+      "model": "Gemma4-31B",
+      "status": "No published result for this checkpoint; none is imputed.",
+      "table": "integrated_selector_core_comparison.tex"
+    },
+    {
+      "field": 4,
+      "method": "ARA-D",
+      "model": "Gemma4-31B",
+      "status": "No published result for this checkpoint; none is imputed.",
+      "table": "integrated_selector_core_comparison.tex"
+    }
+  ],
+  "retired_families": [
+    "or_bench_hard_1k"
+  ],
+  "schema": "sparbliteration-benchmarks/v1"
+}
