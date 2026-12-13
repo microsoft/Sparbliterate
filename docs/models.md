@@ -61,6 +61,12 @@ root, and residual output modules. `causal-lm` and `image-text-to-text` are
 the supported loader kinds. The stored writers must have exactly one matching
 tensor layout.
 
+During activation capture, each writer and each selected residual anchor must
+run once per forward on the full batch in prompt order. The toolkit rejects
+multiple calls even when their row counts add up to the batch size. Split
+batches can invoke hooks out of prompt order, and repeated visits to a shared
+layer require an explicit rule for combining activations across visits.
+
 ```bash
 sparbliterate inspect /models/my-model --adapter my_model_adapter
 sparbliterate doctor /models/my-model --adapter my_model_adapter --fetch-assets

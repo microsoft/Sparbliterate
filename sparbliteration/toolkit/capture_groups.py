@@ -31,9 +31,16 @@ def capture_group(runtime,rows,enable_thinking,selected_anchors,expected_encodin
             actual={'encoded_input_sha256':tensor_sha256(enc['input_ids']),'attention_mask_sha256':tensor_sha256(enc['attention_mask']),'shape':list(enc['input_ids'].shape)}
             if actual!={k:expected_encoding[k]for k in actual}:raise ValueError('capture input encoding differs')
         runtime.forward_model(**enc,use_cache=False,output_hidden_states=False)
-        result={key:torch.cat(values) for key,values in raw.items()}
         expected={'resid/'+str(a) for a in selected_anchors}|set(runtime.writers)
-        if set(result)!=expected or any(value.ndim!=2 or value.shape[0]!=len(rows) for value in result.values()):raise ValueError('capture did not produce every complete writer/anchor tensor')
+        # Partial calls can add up to a full batch in a different prompt order.
+        for key in sorted(expected):
+            calls = len(raw.get(key, ()))
+            if calls != 1:
+                raise ValueError(
+                    f'capture of {key} observed {calls} calls in one forward. '
+                    'Dense capture requires one full-batch call per writer and anchor.')
+        result={key:raw[key][0].clone(memory_format=torch.contiguous_format) for key in expected}
+        if any(value.ndim!=2 or value.shape[0]!=len(rows) for value in result.values()):raise ValueError('capture did not produce every complete writer/anchor tensor')
         return result
     finally:
         for hook in reversed(hooks):hook.remove()
